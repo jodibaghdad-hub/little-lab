@@ -3,465 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4f7ff">
+<meta name="theme-color" content="#f4f6ff">
 <title>مختبر الصغار | Little Lab</title>
 <style>
-:root{
-  --ink:#25304d;--muted:#78829d;--paper:#f4f7ff;--white:#fff;
-  --blue:#6b8cff;--purple:#9a7bea;--mint:#68cfb2;--yellow:#ffd36e;
-  --pink:#ff9fba;--shadow:0 12px 28px rgba(59,76,128,.13);
-  --soft-shadow:0 5px 0 rgba(54,71,125,.09),0 10px 20px rgba(54,71,125,.08);
-}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:var(--paper)}
-body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow-x:hidden}
-button{font:inherit;border:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible,[tabindex]:focus-visible{outline:3px solid #405fd8;outline-offset:3px}
-.app{max-width:1050px;margin:auto;padding:14px 16px 28px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
-.brand{display:flex;align-items:center;gap:10px}
-.logo{width:48px;height:48px;border-radius:17px;background:linear-gradient(145deg,#9bb2ff,#766be3);display:grid;place-items:center;color:white;font-size:26px;box-shadow:0 6px 0 #6477c7,0 10px 20px #9ba9df66}
-.brand h1{font-size:clamp(19px,4vw,25px);margin:0}
-.brand small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
-.top-actions{display:flex;gap:8px}
-.icon-btn{width:43px;height:43px;border-radius:15px;background:white;color:var(--ink);box-shadow:var(--soft-shadow);font-size:20px}
-.energy{display:flex;align-items:center;gap:7px;background:#fff;padding:9px 13px;border-radius:16px;box-shadow:var(--soft-shadow);font-weight:800}
-.energy span{color:#f0a927}
-.hero{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;margin-bottom:16px}
-.companion,.world{border-radius:25px;padding:16px;background:linear-gradient(145deg,#fff,#edf1ff);box-shadow:var(--shadow);min-height:190px;position:relative;overflow:hidden}
-.companion{display:flex;align-items:center;gap:12px}
-.mascot{font-size:clamp(64px,12vw,92px);filter:drop-shadow(0 9px 4px #7c8cb533);cursor:pointer;user-select:none;transition:transform .25s}
-.mascot.bounce{animation:bounce .45s ease}
-@keyframes bounce{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-15px) rotate(-7deg)}70%{transform:translateY(-5px) rotate(7deg)}}
-.speech{background:#fff;border-radius:17px;padding:11px 13px;box-shadow:0 5px 12px #6476a51c;font-size:14px;line-height:1.6;flex:1}
-.speech strong{color:#6b70d8}
-.world{background:linear-gradient(145deg,#dff7f0,#e9efff)}
-.world-head{display:flex;justify-content:space-between;align-items:center;font-weight:800}
-.world-head small{font-weight:600;color:#65758f}
-.world-scene{height:120px;display:flex;align-items:end;justify-content:space-around;position:relative;margin-top:3px}
-.world-item{font-size:42px;cursor:pointer;filter:drop-shadow(0 6px 2px #4e6a6630);transition:transform .2s;user-select:none}
-.world-item:active{transform:scale(1.2) rotate(8deg)}
-.world-item.locked{opacity:.36;filter:grayscale(.7)}
-.world-ground{position:absolute;bottom:2px;left:2%;right:2%;height:30px;border-radius:50%;background:#9dd9bc;z-index:0}
-.world-item{z-index:1}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:17px 2px 10px}
-.section-head h2{font-size:18px;margin:0}
-.section-head span{font-size:12px;color:var(--muted)}
-.games{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.game-card{border-radius:22px;padding:15px 13px;background:#fff;box-shadow:var(--soft-shadow);text-align:right;min-height:145px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;transition:transform .18s}
-.game-card:active{transform:translateY(3px)}
-.game-icon{font-size:35px;width:56px;height:52px;border-radius:17px;display:grid;place-items:center;background:#edf1ff}
-.game-card:nth-child(2) .game-icon{background:#fff3d8}
-.game-card:nth-child(3) .game-icon{background:#e3f8ef}
-.game-card strong{font-size:15px}
-.game-card small{color:var(--muted);font-size:12px}
-.pill{margin-top:auto;border-radius:20px;padding:5px 10px;background:#eef1ff;color:#6574d5;font-size:11px;font-weight:800}
-.overlay{position:fixed;inset:0;background:#1c254566;display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
-.overlay.show{display:flex}
-.modal{width:min(100%,620px);max-height:90dvh;overflow:auto;background:#fff;border-radius:25px;padding:18px;box-shadow:0 20px 60px #19244a55}
-.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.modal-head h2{font-size:19px;margin:0}
-.close{background:#f0f2fa;width:38px;height:38px;border-radius:13px;font-size:20px}
-.game-info{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin-bottom:12px}
-.progress{height:9px;background:#edf0fa;border-radius:20px;overflow:hidden;flex:1}
-.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c9bff,#a58bea);border-radius:20px;transition:width .25s}
-.challenge{background:#f5f7ff;border-radius:20px;padding:18px;text-align:center;min-height:175px}
-.challenge h3{margin:0 0 12px;font-size:18px}
-.challenge p{margin:7px 0;color:#64708c}
-.options{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:15px}
-.choice{min-width:68px;min-height:58px;border-radius:17px;background:#fff;box-shadow:var(--soft-shadow);font-size:28px;padding:9px}
-.choice:active{transform:scale(.95)}
-.choice.correct{background:#dff8eb;outline:2px solid #66cba0}
-.choice.wrong{animation:wiggle .25s}
-@keyframes wiggle{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
-.feedback{min-height:30px;text-align:center;padding:9px 3px 0;font-weight:800;color:#6373ce}
-.primary{background:linear-gradient(135deg,#7895ff,#8c78e7);color:white;padding:12px 18px;border-radius:15px;font-weight:800;box-shadow:0 5px 0 #6573c5}
-.secondary{background:#eef1fb;color:#586586;padding:11px 15px;border-radius:15px;font-weight:700}
-.modal-actions{display:flex;justify-content:space-between;gap:9px;margin-top:12px}
-.tool-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.tool{padding:14px;border-radius:16px;background:#f5f6ff;text-align:right;font-weight:700}
-.tool span{font-size:24px;margin-left:8px}
-.parent-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#f4f6ff;padding:14px;border-radius:16px}
-.stat b{display:block;font-size:23px;color:#6b75d4}
-.setting{padding:12px 0;border-bottom:1px solid #edf0f6;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.setting input[type=number]{width:76px;border:1px solid #dfe4f2;border-radius:10px;padding:8px}
-.setting input[type=checkbox]{width:20px;height:20px;accent-color:#7b85e8}
-.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);background:#293453;color:#fff;border-radius:20px;padding:11px 16px;opacity:0;pointer-events:none;transition:.25s;z-index:20;font-size:13px}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-footer{text-align:center;color:#9aa3b9;font-size:11px;padding:22px 0 4px}
-@media(max-width:650px){.hero{grid-template-columns:1fr}.companion,.world{min-height:150px}.world-scene{height:95px}.games{grid-template-columns:repeat(2,1fr)}.game-card{min-height:137px}.app{padding:12px 12px 24px}}
-@media(max-width:360px){.games{grid-template-columns:1fr 1fr}.brand small{font-size:10px}.energy{padding:8px;font-size:13px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root{--ink:#263252;--muted:#78839d;--paper:#f3f6ff;--white:#fff;--blue:#7395ff;--purple:#967ce8;--mint:#66cdb0;--yellow:#ffd36f;--pink:#ff9fbd;--shadow:0 12px 28px #52648c20;--press:0 5px 0 #596fae22,0 9px 18px #52648c18}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 10% 0,#e9edff 0,transparent 34%),var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding:env(safe-area-inset-top) 0 calc(82px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}button,input{font:inherit}button{border:0;cursor:pointer;touch-action:manipulation}button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid #617fe8;outline-offset:3px}.app{max-width:980px;margin:auto;padding:14px 15px 24px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.brand{display:flex;align-items:center;gap:10px}.logo{width:48px;height:48px;border-radius:17px;background:linear-gradient(145deg,#a9bbff,#7168dc);display:grid;place-items:center;color:#fff;font-size:27px;box-shadow:inset 0 3px 5px #ffffff99,0 6px 0 #6474c4,0 10px 17px #7889cf55}.brand h1{font-size:clamp(18px,4vw,24px);margin:0}.brand small{display:block;color:var(--muted);font-size:11px}.top-actions{display:flex;gap:7px;align-items:center}.energy,.icon-btn{height:42px;border-radius:15px;background:#fff;box-shadow:var(--press)}.energy{display:flex;align-items:center;gap:5px;padding:0 11px;font-weight:900}.energy span{color:#e9a62b}.icon-btn{width:42px;font-size:19px;color:var(--ink)}.screen{display:none;animation:enter .22s ease}.screen.active{display:block}@keyframes enter{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}.hero{display:grid;grid-template-columns:1fr 1.2fr;gap:13px}.panel{border-radius:25px;padding:15px;background:linear-gradient(145deg,#fff,#edf1ff);box-shadow:var(--shadow);position:relative;overflow:hidden}.companion{display:flex;align-items:center;gap:10px;min-height:165px}.mascot{font-size:clamp(65px,12vw,90px);filter:drop-shadow(0 9px 4px #7786b344);cursor:pointer;user-select:none;transition:transform .2s}.mascot.bounce{animation:bounce .48s ease}@keyframes bounce{40%{transform:translateY(-13px) rotate(-6deg)}75%{transform:translateY(-3px) rotate(5deg)}}.speech{background:#fff;border-radius:17px;padding:10px 12px;box-shadow:0 5px 12px #60709a20;line-height:1.65;font-size:13px;flex:1}.speech strong{color:#6b72d4}.world{background:linear-gradient(145deg,#dff8f0,#e9efff);min-height:165px}.world-head{display:flex;justify-content:space-between;align-items:center;font-weight:900}.world-head small{color:var(--muted)}.world-scene{height:100px;display:flex;align-items:end;justify-content:space-around;position:relative;margin-top:5px}.ground{position:absolute;bottom:1px;left:2%;right:2%;height:26px;border-radius:50%;background:#9bd8b9}.world-item{z-index:1;font-size:39px;cursor:pointer;filter:drop-shadow(0 6px 2px #506d6233);transition:transform .2s}.world-item:active{transform:translateY(-8px) scale(1.12)}.world-item.locked{opacity:.35;filter:grayscale(.8)}.section-head{display:flex;justify-content:space-between;align-items:center;margin:19px 2px 10px}.section-head h2{font-size:18px;margin:0}.section-head small{color:var(--muted)}.games{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.game-card{background:#fff;border-radius:21px;padding:13px;text-align:right;min-height:145px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;box-shadow:var(--press);color:var(--ink);transition:transform .16s}.game-card:active{transform:translateY(3px)}.game-icon{width:55px;height:52px;border-radius:17px;background:linear-gradient(145deg,#f1f3ff,#dfe6ff);display:grid;place-items:center;font-size:33px;box-shadow:inset 0 3px 5px #fff,0 4px 0 #cbd5f3}.game-card:nth-child(2n) .game-icon{background:linear-gradient(145deg,#fff7df,#ffe9ae);box-shadow:inset 0 3px 5px #fff,0 4px 0 #eed89b}.game-card strong{font-size:14px}.game-card small{color:var(--muted);font-size:11px}.pill{margin-top:auto;background:#eef1ff;color:#6675d4;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:900}.bottom-nav{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(16px);border-top:1px solid #e5e9f5;display:flex;justify-content:center;gap:7px}.nav-btn{min-width:68px;flex:1;max-width:150px;padding:7px 4px;border-radius:15px;background:transparent;color:#8992a9;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px}.nav-btn span{font-size:21px}.nav-btn.active{background:#edf0ff;color:#6476d6;box-shadow:inset 0 2px 5px #fff}.modal-wrap{position:fixed;inset:0;background:#1c274c66;z-index:20;display:none;align-items:center;justify-content:center;padding:13px}.modal-wrap.show{display:flex}.modal{width:min(100%,620px);max-height:90dvh;overflow:auto;background:#fff;border-radius:25px;padding:17px;box-shadow:0 22px 60px #17234755;animation:enter .2s ease}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.modal-head h2{font-size:18px;margin:0}.close{width:38px;height:38px;border-radius:13px;background:#f0f2fa;font-size:22px;color:var(--ink)}.game-info{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;margin-bottom:12px}.progress{height:9px;border-radius:20px;background:#edf0fa;flex:1;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7b9cff,#a18ae9);border-radius:20px;transition:width .2s}.challenge{background:#f5f7ff;border-radius:20px;padding:18px;text-align:center;min-height:180px}.challenge h3{font-size:18px;margin:0 0 12px}.challenge p{color:#68738e;line-height:1.7}.options{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}.choice{min-width:72px;min-height:60px;padding:10px;border-radius:17px;background:#fff;box-shadow:var(--press);font-size:25px;color:var(--ink)}.choice:active{transform:scale(.96)}.choice.good{background:#ddf8eb;outline:2px solid #65c99c}.choice.bad{animation:wiggle .22s}@keyframes wiggle{25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}.feedback{text-align:center;min-height:34px;padding:8px 2px 0;color:#6474cf;font-weight:800;font-size:13px}.actions{display:flex;justify-content:space-between;gap:9px;margin-top:12px}.primary,.secondary{padding:12px 17px;border-radius:15px;font-weight:900}.primary{background:linear-gradient(135deg,#7897ff,#9278e8);color:white;box-shadow:0 5px 0 #6975c3}.secondary{background:#eef1fb;color:#5d6886}.primary:active,.secondary:active{transform:translateY(2px)}.tool-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tool{background:#f4f6ff;border-radius:16px;padding:15px;text-align:right;font-weight:800;color:var(--ink)}.tool span{font-size:25px;margin-left:7px}.setting{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f6}.setting input{width:85px;padding:8px;border:1px solid #dce2f0;border-radius:10px}.setting input[type=checkbox]{width:20px;height:20px;accent-color:#7b85e8}.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{padding:13px;border-radius:16px;background:#f3f5ff;color:#65708d}.stat b{display:block;font-size:23px;color:#6c77d6}.toast{position:fixed;z-index:30;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#293553;color:#fff;border-radius:20px;padding:11px 16px;font-size:13px;transition:.2s;white-space:nowrap;max-width:92vw}.toast.show{opacity:1;transform:translate(-50%,0)}.empty{text-align:center;padding:25px;color:var(--muted)}footer{text-align:center;color:#9aa3b9;font-size:10px;padding:20px 0 5px}@media(max-width:650px){.hero{grid-template-columns:1fr}.companion,.world{min-height:140px}.world-scene{height:82px}.games{grid-template-columns:repeat(2,1fr)}.game-card{min-height:137px}.app{padding:12px 12px 18px}}@media(max-width:350px){.brand small{font-size:9px}.energy{padding:0 8px}.nav-btn{min-width:55px;font-size:10px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="app" id="app">
-  <header class="topbar">
-    <div class="brand"><div class="logo" aria-hidden="true">🧪</div><div><h1>مختبر الصغار</h1><small>Little Lab · نتعلّم ونكتشف ونلعب</small></div></div>
-    <div class="top-actions">
-      <div class="energy" title="طاقة المختبر"><span>⚡</span><b id="energyCount">0</b></div>
-      <button class="icon-btn" id="toolsBtn" aria-label="الأدوات والإضافات">🎒</button>
-      <button class="icon-btn" id="parentsBtn" aria-label="بوابة الأهل">👨‍👩‍👧</button>
-    </div>
-  </header>
-
-  <section class="hero" aria-label="المرافق وعالم المختبر">
-    <div class="companion">
-      <div class="mascot" id="mascot" role="button" tabindex="0" aria-label="اضغط على لومي">🤖</div>
-      <div class="speech"><strong>لومي يقول:</strong><div id="mascotMessage">أهلاً يا عالم! اضغط عليّ لنبدأ مغامرة صغيرة.</div></div>
-    </div>
-    <div class="world">
-      <div class="world-head"><span>🌱 عالمك الصغير</span><small id="worldLevel">المستوى 1</small></div>
-      <div class="world-scene">
-        <div class="world-ground"></div>
-        <div class="world-item" data-world="flower" role="button" tabindex="0" aria-label="الزهرة">🌷</div>
-        <div class="world-item locked" data-world="tree" role="button" tabindex="0" aria-label="الشجرة">🌳</div>
-        <div class="world-item locked" data-world="rocket" role="button" tabindex="0" aria-label="الصاروخ">🚀</div>
-        <div class="world-item locked" data-world="star" role="button" tabindex="0" aria-label="النجمة">⭐</div>
-      </div>
-    </div>
-  </section>
-
-  <div class="section-head"><h2>🎮 اختر مغامرتك</h2><span>ألعاب حسب العمر</span></div>
-  <section class="games">
-    <button class="game-card" data-game="shapes"><span class="game-icon">🟣</span><strong>الأشكال والألوان</strong><small>مطابقة وترتيب بسيط</small><span class="pill">3 – 5 سنوات</span></button>
-    <button class="game-card" data-game="letters"><span class="game-icon">🔤</span><strong>عالم الحروف</strong><small>ركّب الكلمة الصحيحة</small><span class="pill">6 – 7 سنوات</span></button>
-    <button class="game-card" data-game="math"><span class="game-icon">➕</span><strong>مغامرة الأرقام</strong><small>جمع وطرح بصري</small><span class="pill">6 – 7 سنوات</span></button>
-    <button class="game-card" data-game="logic"><span class="game-icon">🧩</span><strong>المحقق الذكي</strong><small>اكتشف النمط المنطقي</small><span class="pill">8 – 10 سنوات</span></button>
-    <button class="game-card" data-game="coding"><span class="game-icon">🤖</span><strong>أوامر الروبوت</strong><small>رتّب خطوات الوصول</small><span class="pill">8 – 10 سنوات</span></button>
-    <button class="game-card" data-game="science"><span class="game-icon">🔬</span><strong>مختبر العلوم</strong><small>تجارب واختيارات آمنة</small><span class="pill">8 – 10 سنوات</span></button>
-  </section>
-  <footer>مختبر الصغار · مساحة آمنة للتعلّم باللعب</footer>
-</div>
-
-<div class="overlay" id="gameOverlay" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
- <div class="modal">
-  <div class="modal-head"><h2 id="gameTitle">اللعبة</h2><button class="close" data-close="gameOverlay" aria-label="إغلاق">×</button></div>
-  <div class="game-info"><span id="roundLabel">المرحلة 1</span><div class="progress"><i id="progressBar"></i></div><span id="scoreLabel">0 ⭐</span></div>
-  <div class="challenge" id="challenge"></div>
-  <div class="feedback" id="feedback" aria-live="polite"></div>
-  <div class="modal-actions"><button class="secondary" id="hintBtn">💡 تلميح</button><button class="primary" id="nextBtn" hidden>التالي ←</button></div>
+<main class="app">
+<header class="topbar">
+ <div class="brand"><div class="logo">🧪</div><div><h1>مختبر الصغار</h1><small>Little Lab · نتعلّم ونكتشف ونلعب</small></div></div>
+ <div class="top-actions"><div class="energy"><span>⚡</span><b id="energyCount">0</b></div><button class="icon-btn" id="toolsBtn" aria-label="الأدوات">🎒</button><button class="icon-btn" id="parentsBtn" aria-label="بوابة الأهل">👨‍👩‍👧</button></div>
+</header>
+<section class="screen active" id="homeScreen">
+ <div class="hero">
+  <div class="panel companion"><div class="mascot" id="mascot" role="button" tabindex="0" aria-label="لومي">🤖</div><div class="speech"><strong>لومي يقول:</strong><div id="mascotMessage">أهلاً يا عالم! المسني لنبدأ مغامرة ممتعة.</div></div></div>
+  <div class="panel world"><div class="world-head"><span>🌱 عالمك الصغير</span><small id="worldLevel">المستوى 1</small></div><div class="world-scene"><div class="ground"></div><div class="world-item" data-world="flower" tabindex="0">🌷</div><div class="world-item locked" data-world="tree" tabindex="0">🌳</div><div class="world-item locked" data-world="rocket" tabindex="0">🚀</div><div class="world-item locked" data-world="star" tabindex="0">⭐</div></div></div>
  </div>
-</div>
-
-<div class="overlay" id="toolsOverlay" role="dialog" aria-modal="true" aria-labelledby="toolsTitle">
- <div class="modal">
-  <div class="modal-head"><h2 id="toolsTitle">🎒 أدوات المختبر</h2><button class="close" data-close="toolsOverlay" aria-label="إغلاق">×</button></div>
-  <div class="tool-list">
-   <button class="tool" data-sticker="🌈"><span>🌈</span>ملصق قوس قزح</button>
-   <button class="tool" data-sticker="🦋"><span>🦋</span>ملصق فراشة</button>
-   <button class="tool" data-sticker="🪐"><span>🪐</span>ملصق كوكب</button>
-   <button class="tool" id="randomTip"><span>💡</span>فكرة اكتشاف</button>
-  </div>
-  <p class="feedback" id="toolFeedback" aria-live="polite"></p>
- </div>
-</div>
-
-<div class="overlay" id="parentsOverlay" role="dialog" aria-modal="true" aria-labelledby="parentsTitle">
- <div class="modal">
-  <div class="modal-head"><h2 id="parentsTitle">🔐 بوابة الأهل</h2><button class="close" data-close="parentsOverlay" aria-label="إغلاق">×</button></div>
-  <div id="parentGate">
-   <p>للدخول، أجب عن السؤال البسيط:</p>
-   <h3 id="parentQuestion"></h3>
-   <input id="parentAnswer" type="number" inputmode="numeric" placeholder="اكتب الناتج" style="padding:12px;border:1px solid #dfe4f2;border-radius:12px;width:100%">
-   <button class="primary" id="verifyParent" style="margin-top:12px;width:100%">تحقق</button>
-   <p class="feedback" id="parentFeedback"></p>
-  </div>
-  <div id="parentPanel" hidden>
-   <div class="parent-stats">
-    <div class="stat">الطاقة المكتسبة<b id="parentEnergy">0</b></div>
-    <div class="stat">الإجابات الصحيحة<b id="parentCorrect">0</b></div>
-   </div>
-   <div class="setting"><label for="dailyLimit">مدة اللعب اليومية (دقيقة)</label><input id="dailyLimit" type="number" min="5" max="180" step="5" value="30"></div>
-   <div class="setting"><label for="soundToggle">المؤثرات الصوتية</label><input id="soundToggle" type="checkbox" checked></div>
-   <div class="setting"><label for="motionToggle">الحركات البصرية</label><input id="motionToggle" type="checkbox" checked></div>
-   <p style="font-size:12px;color:#8790a7">تُحفظ الإعدادات والتقدم على هذا الجهاز فقط.</p>
-   <button class="secondary" id="resetProgress">إعادة ضبط التقدم</button>
-  </div>
- </div>
-</div>
+ <div class="section-head"><h2>🎮 اختر مغامرتك</h2><small>ألعاب حسب العمر</small></div>
+ <div class="games">
+  <button class="game-card" data-game="shapes"><span class="game-icon">🟣</span><strong>الأشكال والألوان</strong><small>مطابقة وتمييز وترتيب</small><span class="pill">3 – 5 سنوات</span></button>
+  <button class="game-card" data-game="letters"><span class="game-icon">🔤</span><strong>عالم الحروف</strong><small>حروف وكلمات عربية</small><span class="pill">6 – 7 سنوات</span></button>
+  <button class="game-card" data-game="math"><span class="game-icon">➕</span><strong>مغامرة الأرقام</strong><small>جمع وطرح بصري</small><span class="pill">6 – 7 سنوات</span></button>
+  <button class="game-card" data-game="logic"><span class="game-icon">🧩</span><strong>المحقق الذكي</strong><small>أنماط وتفكير منطقي</small><span class="pill">8 – 10 سنوات</span></button>
+  <button class="game-card" data-game="coding"><span class="game-icon">🤖</span><strong>أوامر الروبوت</strong><small>برمجة مسار خطوة بخطوة</small><span class="pill">8 – 10 سنوات</span></button>
+  <button class="game-card" data-game="science"><span class="game-icon">🔬</span><strong>مختبر العلوم</strong><small>اكتشافات علمية آمنة</small><span class="pill">8 – 10 سنوات</span></button>
+ </div><footer>مساحة آمنة للتعلّم باللعب 🌈</footer>
+</section>
+<section class="screen" id="worldScreen"><div class="section-head"><h2>🌱 عالمك الصغير</h2><small>كل نجمة تساعد عالمك على النمو</small></div><div class="panel"><div class="world-head"><b id="worldLevel2">المستوى 1</b><b>⚡ <span id="worldEnergy">0</span></b></div><div class="world-scene" style="height:180px"><div class="ground"></div><div class="world-item" data-world="flower">🌷</div><div class="world-item locked" data-world="tree">🌳</div><div class="world-item locked" data-world="rocket">🚀</div><div class="world-item locked" data-world="star">⭐</div></div><p class="feedback" id="worldMessage">أكمل الألعاب لفتح عناصر جديدة!</p></div></section>
+<section class="screen" id="progressScreen"><div class="section-head"><h2>🏆 إنجازاتي</h2></div><div class="stat-grid"><div class="stat">طاقة المختبر<b id="progressEnergy">0</b></div><div class="stat">إجابات صحيحة<b id="progressCorrect">0</b></div><div class="stat">مغامرات مكتملة<b id="progressRounds">0</b></div><div class="stat">المستوى<b id="progressLevel">1</b></div></div><p class="empty">كل محاولة تعلّم جديد. استمر يا بطل! 🌟</p></section>
+</main>
+<nav class="bottom-nav" aria-label="التنقل الرئيسي"><button class="nav-btn active" data-screen="homeScreen"><span>🏠</span>الرئيسية</button><button class="nav-btn" data-screen="worldScreen"><span>🌱</span>عالمي</button><button class="nav-btn" data-screen="progressScreen"><span>🏆</span>إنجازاتي</button></nav>
+<div class="modal-wrap" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="gameTitle"><div class="modal"><div class="modal-head"><h2 id="gameTitle">اللعبة</h2><button class="close" data-close="gameModal" aria-label="إغلاق">×</button></div><div class="game-info"><span id="roundLabel">الجولة 1 من 5</span><div class="progress"><i id="progressBar"></i></div><span id="scoreLabel">0 ⭐</span></div><div class="challenge" id="challenge"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="secondary" id="hintBtn">💡 تلميح</button><button class="primary" id="nextBtn" hidden>التالي ←</button></div></div></div>
+<div class="modal-wrap" id="toolsModal" role="dialog" aria-modal="true" aria-labelledby="toolsTitle"><div class="modal"><div class="modal-head"><h2 id="toolsTitle">🎒 أدوات المختبر</h2><button class="close" data-close="toolsModal">×</button></div><div class="tool-grid"><button class="tool" data-sticker="🌈"><span>🌈</span>قوس قزح</button><button class="tool" data-sticker="🦋"><span>🦋</span>فراشة</button><button class="tool" data-sticker="🪐"><span>🪐</span>كوكب</button><button class="tool" id="changeMascot"><span>🤖</span>تحية لومي</button></div><p class="feedback" id="toolFeedback"></p></div></div>
+<div class="modal-wrap" id="parentsModal" role="dialog" aria-modal="true" aria-labelledby="parentsTitle"><div class="modal"><div class="modal-head"><h2 id="parentsTitle">🔐 بوابة الأهل</h2><button class="close" data-close="parentsModal">×</button></div><div id="parentGate"><p>للدخول، أجب عن المسألة:</p><h3 id="parentQuestion"></h3><input id="parentAnswer" type="number" inputmode="numeric" placeholder="الناتج" style="width:100%;padding:12px;border:1px solid #dce2f0;border-radius:12px"><button class="primary" id="verifyParent" style="width:100%;margin-top:10px">تحقق</button><p class="feedback" id="parentFeedback"></p></div><div id="parentPanel" hidden><div class="stat-grid"><div class="stat">الطاقة<b id="parentEnergy">0</b></div><div class="stat">الإجابات الصحيحة<b id="parentCorrect">0</b></div></div><div class="setting"><label for="dailyLimit">مدة اللعب اليومية بالدقائق</label><input id="dailyLimit" type="number" min="5" max="180" step="5"></div><div class="setting"><label for="soundToggle">الأصوات</label><input id="soundToggle" type="checkbox"></div><div class="setting"><label for="motionToggle">الحركات</label><input id="motionToggle" type="checkbox"></div><button class="secondary" id="resetProgress">إعادة ضبط التقدم</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <script>
-(() => {
- 'use strict';
- const $ = (selector, root=document) => root.querySelector(selector);
- const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
- const STORAGE_KEY = 'littleLabState_v1';
- const defaultState = {energy:0,correct:0,rounds:{},dailyLimit:30,sound:true,motion:true,day:new Date().toDateString(),minutes:0};
- let state = loadState();
- let activeGame = null;
- let round = 0;
- let score = 0;
- let currentTask = null;
- let answered = false;
- let parentSum = 0;
- let audioContext = null;
- let gameStartedAt = 0;
-
- function loadState(){
-   try{
-     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-     return saved && typeof saved === 'object' ? {...defaultState,...saved} : {...defaultState};
-   }catch(_){ return {...defaultState}; }
- }
- function saveState(){
-   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(_){ showToast('تعذر حفظ البيانات على هذا الجهاز.'); }
- }
- function updateHeader(){
-   $('#energyCount').textContent = state.energy;
-   $('#worldLevel').textContent = 'المستوى ' + (1 + Math.floor(state.energy / 5));
-   $$('.world-item').forEach((item,index) => item.classList.toggle('locked', index > Math.min(3,Math.floor(state.energy/3))));
- }
- function showToast(message){
-   const toast=$('#toast'); toast.textContent=message; toast.classList.add('show');
-   clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>toast.classList.remove('show'),1900);
- }
- function speakMascot(message){
-   $('#mascotMessage').textContent=message;
-   const mascot=$('#mascot'); mascot.classList.remove('bounce'); void mascot.offsetWidth; if(state.motion) mascot.classList.add('bounce');
- }
- function beep(kind='good'){
-   if(!state.sound) return;
-   try{
-     const AudioCtx=window.AudioContext||window.webkitAudioContext;
-     if(!AudioCtx) return;
-     audioContext ||= new AudioCtx();
-     if(audioContext.state==='suspended') audioContext.resume();
-     const osc=audioContext.createOscillator(), gain=audioContext.createGain();
-     osc.connect(gain); gain.connect(audioContext.destination);
-     osc.type='sine'; osc.frequency.value=kind==='good'?660:kind==='tap'?420:300;
-     gain.gain.setValueAtTime(.0001,audioContext.currentTime);
-     gain.gain.exponentialRampToValueAtTime(.08,audioContext.currentTime+.02);
-     gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.16);
-     osc.start(); osc.stop(audioContext.currentTime+.17);
-   }catch(_){}
- }
- function openOverlay(id){ $('#'+id).classList.add('show'); }
- function closeOverlay(id){
-   if(id==='gameOverlay') addPlayTime();
-   $('#'+id).classList.remove('show');
- }
- function shuffle(items){ return [...items].sort(()=>Math.random()-.5); }
- function rand(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
-
- const gameNames={shapes:'الأشكال والألوان',letters:'عالم الحروف',math:'مغامرة الأرقام',logic:'المحقق الذكي',coding:'أوامر الروبوت',science:'مختبر العلوم'};
- const lettersTasks=[
-  {word:'قَمَر',parts:['قَ','مَ','ر'],options:['قَ','مَ','ر','سَ'],hint:'الكلمة التي نراها في السماء ليلاً.'},
-  {word:'بَاب',parts:['بَ','ا','ب'],options:['بَ','ا','ب','تَ'],hint:'شيء نفتح وندخل منه.'},
-  {word:'سَمَك',parts:['سَ','مَ','ك'],options:['سَ','مَ','ك','لَ'],hint:'يعيش في الماء.'}
- ];
- const scienceTasks=[
-  {q:'أيّ شيء يساعد النبتة على النمو؟',opts:['☀️ ضوء الشمس','📱 الهاتف','🧸 اللعبة'],a:0,hint:'النبات يحتاج إلى ضوء وماء وهواء.'},
-  {q:'أيّ مادة تنجذب إلى المغناطيس غالباً؟',opts:['🧲 قطعة حديد','🪵 قطعة خشب','🧻 ورق'],a:0,hint:'فكّر بمعدن نستخدمه في بعض الأدوات.'},
-  {q:'ماذا نستخدم لنرى الأشياء الصغيرة جداً؟',opts:['🔬 المجهر','🔭 المنظار','⏰ الساعة'],a:0,hint:'أداة موجودة في المختبر.'}
- ];
- const logicTasks=[
-  {q:'ما الشكل التالي في النمط؟',seq:'🔺 🔵 🔺 🔵 🔺 ?',opts:['🔵','🟩','⭐'],a:0,hint:'الأشكال تتناوب: مثلث ثم دائرة.'},
-  {q:'أكمل الترتيب: 2، 4، 6، ؟',opts:['7','8','10'],a:1,hint:'نزيد العدد بمقدار اثنين كل مرة.'},
-  {q:'أيّها مختلف عن البقية؟',opts:['🍎','🍐','🚗'],a:2,hint:'اثنان فاكهة وواحد ليس طعاماً.'}
- ];
- const codingTasks=[
-  {q:'الروبوت عند البداية 🤖. ما الأمر الذي يجعله يتقدم خطوة؟',opts:['⬆️ للأمام','⬅️ لليسار','⏸️ توقف'],a:0,hint:'اختر السهم الذي يشير إلى أعلى.'},
-  {q:'للوصول إلى النجمة ⭐: خطوة للأمام ثم خطوة للأمام. ما الترتيب؟',opts:['⬆️ ⬆️','⬅️ ⬆️','⬇️ ⬅️'],a:0,hint:'كرر أمر التقدم مرتين.'},
-  {q:'إذا وصل الروبوت إلى الهدف، ماذا يفعل؟',opts:['🎉 ينهي المهمة','🔄 يرجع للبداية','🛑 ينسى الهدف'],a:0,hint:'عندما ينجح الروبوت نحتفل!' }
- ];
- function makeTask(type,index){
-  if(type==='shapes'){
-   const tasks=[
-    {q:'المس الدائرة الحمراء 🔴',opts:['🔺','🔴','🟦'],a:1,hint:'ابحث عن الشكل المستدير باللون الأحمر.'},
-    {q:'أيّ شكل يشبه النافذة؟',opts:['🟦','🟠','🔺'],a:0,hint:'النافذة غالباً لها أربعة أضلاع.'},
-    {q:'اختر اللون الأصفر مثل الشمس.',opts:['🟣','🟡','🟢'],a:1,hint:'الشمس تبدو صفراء في الرسوم.'},
-    {q:'ما الشكل الذي يأتي بعد: ⭐ ⭐ 🌙 ⭐ ⭐ ؟',opts:['🌙','⭐','🔵'],a:0,hint:'لاحظ ترتيب النجمتين ثم الهلال.'}
-   ]; return tasks[index%tasks.length];
-  }
-  if(type==='letters'){
-   const t=lettersTasks[index%lettersTasks.length];
-   return {q:'رتّب أجزاء الكلمة: '+t.word,opts:shuffle(t.options),a:null,parts:t.parts,hint:t.hint};
-  }
-  if(type==='math'){
-   const a=rand(1,5),b=rand(1,5),sub=index%2===1;
-   const answer=sub?Math.max(a,b)-Math.min(a,b):a+b;
-   const left=sub?Math.max(a,b):a,right=sub?Math.min(a,b):b;
-   return {q:`${left} ${sub?'−':'+'} ${right} = ؟`,visual:`${'🟡 '.repeat(left)} ${sub?'−':'+'} ${'🟡 '.repeat(right)}`,opts:shuffle([answer,answer+1,Math.max(0,answer-1),answer+2].map(String).filter((v,i,a)=>a.indexOf(v)===i)).slice(0,3),a:null,answer:String(answer),hint:'عدّ الكرات الصفراء بهدوء.'};
-  }
-  if(type==='logic') return logicTasks[index%logicTasks.length];
-  if(type==='coding') return codingTasks[index%codingTasks.length];
-  return scienceTasks[index%scienceTasks.length];
- }
- function startGame(type){
-  activeGame=type; round=0;score=0;gameStartedAt=Date.now();
-  $('#gameTitle').textContent=gameNames[type]; openOverlay('gameOverlay'); renderRound();
- }
- function renderRound(){
-  answered=false;
-  $('#nextBtn').textContent='التالي ←';
-  $('#nextBtn').onclick=nextRound;
-  currentTask=makeTask(activeGame,round);
-  $('#roundLabel').textContent=`المرحلة ${round+1} من 5`;
-  $('#scoreLabel').textContent=score+' ⭐';
-  $('#progressBar').style.width=(round/5*100)+'%';
-  $('#feedback').textContent='';
-  $('#nextBtn').hidden=true;
-  const area=$('#challenge'); area.replaceChildren();
-  const heading=document.createElement('h3'); heading.textContent=currentTask.q; area.append(heading);
-  if(currentTask.visual){const p=document.createElement('p');p.textContent=currentTask.visual;area.append(p);}
-  if(currentTask.parts){
-   const instruction=document.createElement('p');instruction.textContent='اضغط الحروف بالترتيب لتكوين الكلمة:';area.append(instruction);
-   const selected=document.createElement('div');selected.className='options';selected.id='letterSlots';area.append(selected);
-   const pool=document.createElement('div');pool.className='options';pool.id='letterPool';area.append(pool);
-   shuffle(currentTask.options).forEach(part=>{
-    const btn=document.createElement('button');btn.className='choice';btn.textContent=part;
-    btn.addEventListener('click',()=>{
-     if(answered||btn.disabled)return; btn.disabled=true; selected.append(btn); beep('tap');
-     const chosen=$$('#letterSlots .choice').map(x=>x.textContent);
-     if(chosen.length===currentTask.parts.length){
-      checkAnswer(chosen.join('')===currentTask.parts.join(''),null);
-     }
-    });pool.append(btn);
-   });
-   return;
-  }
-  const options=document.createElement('div');options.className='options';area.append(options);
-  currentTask.opts.forEach((option,index)=>{
-   const btn=document.createElement('button');btn.className='choice';btn.textContent=option;
-   btn.addEventListener('click',()=>selectOption(index,btn));options.append(btn);
-  });
- }
- function selectOption(index,button){
-  if(answered)return;
-  let correct;
-  if(activeGame==='math') correct=button.textContent===currentTask.answer;
-  else correct=index===currentTask.a;
-  checkAnswer(correct,button);
- }
- function checkAnswer(correct,button){
-  answered=true;
-  const feedback=$('#feedback');
-  if(correct){
-   score++;state.correct++;state.energy++;saveState();updateHeader();beep('good');
-   feedback.textContent=['أحسنت! اكتشاف رائع! 🌟','ممتاز! عقلك يعمل بذكاء! 🎉','رائع! حصلت على طاقة للمختبر! ⚡'][rand(0,2)];
-   if(button)button.classList.add('correct');
-   speakMascot('يا سلام! إجابة صحيحة. أنت عالم مبدع!');
-  }else{
-   beep('try');feedback.textContent='محاولة جميلة! جرّب مرة ثانية، أنت تقدر. 💜';
-   if(button)button.classList.add('wrong');
-   speakMascot('لا بأس! خذ وقتك، والتلميح يساعدك.');
-   answered=false;
-   if(activeGame==='letters'){
-    setTimeout(()=>{
-     const pool=$('#letterPool');
-     $$('#letterSlots .choice').forEach(btn=>{btn.disabled=false;pool.append(btn);});
-     $$('#letterPool .choice').forEach(btn=>{btn.disabled=false;});
-    },450);
-   }
-   return;
-  }
-  $('#scoreLabel').textContent=score+' ⭐';
-  $('#nextBtn').hidden=false;
-  $$('#challenge .choice').forEach(btn=>btn.disabled=true);
- }
- function nextRound(){
-  if(!answered)return;
-  round++;
-  if(round>=5){
-   state.rounds[activeGame]=(state.rounds[activeGame]||0)+1;saveState();
-   $('#progressBar').style.width='100%';
-   $('#challenge').innerHTML='';
-   const h=document.createElement('h3');h.textContent='🏆 أكملت المغامرة!';
-   const p=document.createElement('p');p.textContent=`جمعت ${score} نجوم. شكراً لأنك تعلّمت ولعبت!`;
-   $('#challenge').append(h,p);
-   $('#feedback').textContent='أضفت طاقة جديدة إلى عالمك الصغير!';
-   $('#nextBtn').textContent='العودة إلى المختبر';
-   $('#nextBtn').onclick=()=>{closeOverlay('gameOverlay');$('#nextBtn').textContent='التالي ←';$('#nextBtn').onclick=nextRound;};
-   return;
-  }
-  renderRound();
- }
- function showHint(){
-  if(!currentTask)return;
-  $('#feedback').textContent='💡 '+currentTask.hint;
-  speakMascot(currentTask.hint);beep('tap');
- }
- function mascotAction(){
-  const lines=['هل جرّبت لعبة الأشكال اليوم؟','كل سؤال جديد يفتح باباً للاكتشاف!','اضغط على عناصر عالمك لترى ماذا يحدث.','أنت تتعلم خطوة بعد خطوة، أحسنت!'];
-  speakMascot(lines[rand(0,lines.length-1)]);beep('tap');
- }
- function worldAction(item){
-  if(item.classList.contains('locked')){showToast('اجمع مزيداً من الطاقة لفتح هذا العنصر!');speakMascot('كل لعبة تساعد عالمنا على النمو.');beep('try');return;}
-  const messages={flower:'الزهرة ترقص مع نسيم المختبر! 🌷',tree:'الشجرة تكبر وتلوّح بأغصانها! 🌳',rocket:'استعدّوا! الصاروخ ينطلق في رحلة خيالية! 🚀',star:'نجمتك تلمع في سماء المختبر! ⭐'};
-  speakMascot(messages[item.dataset.world]);beep('good');
-  if(state.motion){item.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-18px) scale(1.15)'},{transform:'translateY(0) scale(1)'}],{duration:500});}
- }
- function openParentGate(){
-  parentSum=rand(3,9)+rand(2,8);
-  $('#parentQuestion').textContent=`${parentSum- rand(1,3)} + ${parentSum-(parentSum-rand(1,3))} = ؟`;
-  // Use a separately calculated, unambiguous challenge.
-  const a=rand(2,8),b=rand(1,7);parentSum=a+b;$('#parentQuestion').textContent=`${a} + ${b} = ؟`;
-  $('#parentAnswer').value='';$('#parentFeedback').textContent='';
-  $('#parentGate').hidden=false;$('#parentPanel').hidden=true;openOverlay('parentsOverlay');
- }
- function verifyParent(){
-  if(Number($('#parentAnswer').value)!==parentSum){$('#parentFeedback').textContent='الإجابة غير مطابقة، حاول مرة أخرى.';return;}
-  $('#parentGate').hidden=true;$('#parentPanel').hidden=false;
-  $('#parentEnergy').textContent=state.energy;$('#parentCorrect').textContent=state.correct;
-  $('#dailyLimit').value=state.dailyLimit;$('#soundToggle').checked=state.sound;$('#motionToggle').checked=state.motion;
- }
- function saveSettings(){
-  state.dailyLimit=Math.max(5,Math.min(180,Number($('#dailyLimit').value)||30));
-  state.sound=$('#soundToggle').checked;state.motion=$('#motionToggle').checked;saveState();
-  showToast('تم حفظ إعدادات الأهل.');
- }
- function dailyCheck(){
-  const today=new Date().toDateString();
-  if(state.day!==today){state.day=today;state.minutes=0;saveState();}
-  if(state.minutes>=state.dailyLimit){showToast('انتهى وقت اللعب المحدد لهذا اليوم.');return false;}
-  return true;
- }
- function addPlayTime(){
-  if(!gameStartedAt) return;
-  const elapsed=Math.max(0,Math.ceil((Date.now()-gameStartedAt)/60000));
-  state.minutes+=elapsed;
-  gameStartedAt=0;
-  saveState();
- }
- // Main interactions
- $$('.game-card').forEach(card=>card.addEventListener('click',()=>{
-  if(!dailyCheck())return;startGame(card.dataset.game);
- }));
- $('#mascot').addEventListener('click',mascotAction);
- $('#mascot').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mascotAction();}});
- $$('.world-item').forEach(item=>{
-  item.addEventListener('click',()=>worldAction(item));
-  item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();worldAction(item);}});
- });
- $('#toolsBtn').addEventListener('click',()=>openOverlay('toolsOverlay'));
- $('#parentsBtn').addEventListener('click',openParentGate);
- $$('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeOverlay(btn.dataset.close)));
- $$('.overlay').forEach(overlay=>overlay.addEventListener('click',e=>{if(e.target===overlay)closeOverlay(overlay.id);}));
- $('#hintBtn').addEventListener('click',showHint);
- $('#nextBtn').addEventListener('click',nextRound);
- $('#verifyParent').addEventListener('click',verifyParent);
- $('#parentAnswer').addEventListener('keydown',e=>{if(e.key==='Enter')verifyParent();});
- ['dailyLimit','soundToggle','motionToggle'].forEach(id=>$('#'+id).addEventListener('change',saveSettings));
- $('#resetProgress').addEventListener('click',()=>{
-  if(!window.confirm('هل تريد إعادة ضبط الطاقة والتقدم؟'))return;
-  state={...defaultState,day:new Date().toDateString()};saveState();updateHeader();
-  $('#parentEnergy').textContent='0';$('#parentCorrect').textContent='0';showToast('تمت إعادة ضبط التقدم.');
- });
- $$('[data-sticker]').forEach(btn=>btn.addEventListener('click',()=>{
-  $('#toolFeedback').textContent='ملصقك الجميل: '+btn.dataset.sticker+' — تم اختياره!';
-  speakMascot('اختيار رائع! هذا الملصق يزيّن عالمك.');
- }));
- const tips=['راقب الأشياء حولك وابحث عن شكل الدائرة.','عدّ ثلاث أشياء زرقاء في الغرفة.','اصنع نمطاً من لونين باستخدام ألعابك.','اسأل: ماذا يحدث إذا غيّرنا ترتيب الخطوات؟'];
- $('#randomTip').addEventListener('click',()=>{$('#toolFeedback').textContent='💡 '+tips[rand(0,tips.length-1)];beep('tap');});
- document.addEventListener('keydown',e=>{
-  if(e.key==='Escape') $$('.overlay.show').forEach(overlay=>closeOverlay(overlay.id));
- });
- $('#gameOverlay').addEventListener('transitionend',()=>{});
- $('#gameOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeOverlay('gameOverlay');});
- updateHeader();
+(()=>{'use strict';
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const KEY='littleLabState_v2';
+const defaults={energy:0,correct:0,rounds:0,dailyLimit:30,sound:true,motion:true,day:new Date().toDateString(),minutes:0};
+let state=load(),activeGame='',round=0,score=0,task=null,answered=false,parentAnswer=0,startedAt=0,audio=null;
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');return x&&typeof x==='object'?{...defaults,...x}: {...defaults}}catch(e){return {...defaults}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('تعذر حفظ التقدم على هذا الجهاز.')}}
+function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1900)}
+function say(s){$('#mascotMessage').textContent=s;const m=$('#mascot');m.classList.remove('bounce');void m.offsetWidth;if(state.motion)m.classList.add('bounce')}
+function beep(ok){if(!state.sound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audio=audio||new C();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.type='sine';o.frequency.value=ok?660:390;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.06,audio.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.15);o.start();o.stop(audio.currentTime+.16)}catch(e){}}
+function open(id){$('#'+id).classList.add('show')}
+function close(id){if(id==='gameModal')addTime();$('#'+id).classList.remove('show')}
+function addTime(){if(!startedAt)return;state.minutes+=Math.max(1,Math.ceil((Date.now()-startedAt)/60000));startedAt=0;save()}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=rand(0,i);[x[i],x[j]]=[x[j],x[i]]}return x}
+function update(){const level=1+Math.floor(state.energy/5);$('#energyCount').textContent=state.energy;$('#worldEnergy').textContent=state.energy;$('#worldLevel').textContent='المستوى '+level;$('#worldLevel2').textContent='المستوى '+level;$('#progressEnergy').textContent=state.energy;$('#progressCorrect').textContent=state.correct;$('#progressRounds').textContent=state.rounds;$('#progressLevel').textContent=level;$$('.world-item').forEach((el)=>{const need={flower:0,tree:3,rocket:6,star:9}[el.dataset.world]||0;el.classList.toggle('locked',state.energy<need)})}
+function showScreen(id){$$('.screen').forEach(x=>x.classList.toggle('active',x.id===id));$$('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));}
+const titles={shapes:'الأشكال والألوان',letters:'عالم الحروف',math:'مغامرة الأرقام',logic:'المحقق الذكي',coding:'أوامر الروبوت',science:'مختبر العلوم'};
+function makeTask(type,n){
+if(type==='shapes'){
+const list=[
+{q:'المس الدائرة الزرقاء',opts:['🔺','🔵','🟨'],a:1,h:'الدائرة مستديرة وليس لها زوايا.'},
+{q:'أيّها أكبر حجماً؟',opts:['🐜','🐘','🐞'],a:1,h:'قارن حجم الفيل مع الحشرات.'},
+{q:'اختر الشكل الذي له ثلاثة أضلاع',opts:['🟦','🔺','⚪'],a:1,h:'عدّ أضلاع كل شكل.'},
+{q:'رتّب من الأصغر إلى الأكبر',opts:['🐜 🐈 🐘','🐘 🐈 🐜','🐈 🐜 🐘'],a:0,h:'ابدأ بالنملة ثم القطة ثم الفيل.'},
+{q:'أيّ لون يشبه لون العشب؟',opts:['🟢','🟣','🟠'],a:0,h:'انظر إلى العشب في الحديقة.'}
+];return list[n%list.length]}
+if(type==='letters'){
+const list=[
+{q:'اختر الحرف الذي تبدأ به كلمة أَسَد',opts:['أَ','بَ','مَ'],a:0,h:'انطق كلمة أَسَد ببطء.'},
+{q:'أكمل كلمة قَمَر: قَ ـ ـ',opts:['مَ ر','بَ ت','لَ م'],a:0,h:'القمر نراه في السماء ليلاً.'},
+{q:'أيّ كلمة تبدأ بحرف ب؟',opts:['بَيت','سَمَك','قَلَم'],a:0,h:'ابحث عن الكلمة التي يبدأ صوتها بـ ب.'},
+{q:'اختر الحرف الأخير في كلمة كِتاب',opts:['ك','ت','ب'],a:2,h:'كِـتا... ما آخر صوت؟'},
+{q:'أيّ كلمة تناسب صورة 🍎؟',opts:['تُفّاح','مَوز','عِنَب'],a:0,h:'اسم الفاكهة الحمراء.'}
+];return list[n%list.length]}
+if(type==='math'){
+const a=rand(2,8),b=rand(1,Math.min(6,a));const sub=n%2===1;const x=sub?a+b:a,y=sub?b:b;const ans=sub?x-y:x+y;const opts=shuffle([ans,ans+1,Math.max(0,ans-1),ans+2]).slice(0,3).map(String);return {q:x+' '+(sub?'−':'+')+' '+y+' = ؟',visual:'🟡 '.repeat(x)+(sub?'نطرح '+y+' كرات':'➕ 🟡 '.repeat(y)),opts:opts,a:opts.indexOf(String(ans)),h:'عدّ الكرات أولاً، ثم أضف أو اطرح.'}}
+if(type==='logic'){
+const list=[
+{q:'أكمل النمط: 2، 4، 6، ؟',opts:['7','8','9'],a:1,h:'يزيد العدد بمقدار 2 كل مرة.'},
+{q:'أكمل النمط: 🔺 🔵 🔺 🔵 ؟',opts:['🔺','🟩','⭐'],a:0,h:'يتناوب المثلث والدائرة.'},
+{q:'لدى سارة 3 أقلام وأعطاها أخوها قلمين. كم أصبح لديها؟',opts:['4','5','6'],a:1,h:'اجمع الأقلام الثلاثة والقلمين.'},
+{q:'معك 10 قطع نقدية واشتريت شيئاً بـ 6. كم يتبقى؟',opts:['3','4','5'],a:1,h:'اطرح 6 من 10.'},
+{q:'أيّها لا ينتمي للمجموعة؟',opts:['🍎','🍐','🚲'],a:2,h:'اثنان من الخيارات فواكه.'}
+];return list[n%list.length]}
+if(type==='coding'){
+const list=[
+{q:'الروبوت أمامه هدف في الأعلى. أي أمر يوصله خطوة؟',opts:['⬆️ للأمام','⬅️ لليسار','⏸️ توقف'],a:0,h:'السهم للأعلى يعني التقدم للأمام.'},
+{q:'الهدف يحتاج خطوتين للأمام. ما تسلسل الأوامر؟',opts:['⬆️ ثم ⬆️','⬅️ ثم ⬆️','⬇️ ثم ⬅️'],a:0,h:'كرر أمر التقدم مرتين.'},
+{q:'الروبوت في المربع الأوسط والهدف يمينه. ما الأمر؟',opts:['⬅️','➡️','⬇️'],a:1,h:'اتبع اتجاه الهدف على يمين الروبوت.'},
+{q:'ما الترتيب الصحيح: ابدأ، تحرك، ثم احتفل؟',opts:['▶️ ⬆️ 🎉','🎉 ▶️ ⬆️','⬆️ 🎉 ▶️'],a:0,h:'ابدأ أولاً ثم نفّذ الحركة ثم احتفل.'},
+{q:'إذا كان أمام الروبوت حاجز، ماذا يفعل قبل التقدم؟',opts:['يفحص طريقاً آمناً','يتجاهل الحاجز','يتوقف عن التفكير'],a:0,h:'المبرمج الجيد يختار مساراً آمناً.'}
+];return list[n%list.length]}
+const list=[
+{q:'ما الذي تحتاجه النبتة لتعيش وتنمو؟',opts:['💧 ماء وضوء','🎮 لعبة','📺 شاشة'],a:0,h:'النبات يحتاج الماء والضوء والهواء.'},
+{q:'أيّ أداة تساعدنا على رؤية الأشياء الدقيقة؟',opts:['🔬 المجهر','⏰ الساعة','📏 المسطرة'],a:0,h:'نستخدمها في المختبر لتكبير الأشياء.'},
+{q:'أيّ مادة ينجذب إليها المغناطيس غالباً؟',opts:['🔩 الحديد','🪵 الخشب','📄 الورق'],a:0,h:'المغناطيس يجذب بعض المعادن مثل الحديد.'},
+{q:'ماذا يحدث للماء عندما يتجمد؟',opts:['يتحول إلى ثلج','يتحول إلى تراب','يختفي'],a:0,h:'البرودة الشديدة تحول الماء السائل إلى حالة صلبة.'},
+{q:'أيّ مصدر طاقة متجدد؟',opts:['☀️ الشمس','🪨 الفحم','🛢️ النفط'],a:0,h:'الشمس مصدر طبيعي متجدد للطاقة.'}
+];return list[n%list.length]
+}
+function start(type){if(!canPlay())return;activeGame=type;round=0;score=0;startedAt=Date.now();$('#gameTitle').textContent=titles[type];open('gameModal');render()}
+function render(){answered=false;task=makeTask(activeGame,round);$('#roundLabel').textContent='الجولة '+(round+1)+' من 5';$('#scoreLabel').textContent=score+' ⭐';$('#progressBar').style.width=(round/5*100)+'%';$('#feedback').textContent='';$('#nextBtn').hidden=true;$('#nextBtn').textContent='التالي ←';const area=$('#challenge');area.replaceChildren();const h=document.createElement('h3');h.textContent=task.q;area.append(h);if(task.visual){const p=document.createElement('p');p.textContent=task.visual;area.append(p)}const opts=document.createElement('div');opts.className='options';task.opts.forEach((v,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=v;b.addEventListener('click',()=>choose(i,b));opts.append(b)});area.append(opts)}
+function choose(i,b){if(answered)return;if(i===task.a){answered=true;score++;state.correct++;state.energy++;save();update();beep(true);b.classList.add('good');$('#feedback').textContent=['أحسنت! إجابة رائعة 🌟','ممتاز! لومي فخور بك 🤖','رائع! أضفت طاقة لعالمك ⚡'][rand(0,2)];say('يا سلام! إجابة صحيحة، أنت عالم مبدع!');$$('.choice').forEach(x=>x.disabled=true);$('#nextBtn').hidden=false;$('#scoreLabel').textContent=score+' ⭐'}else{beep(false);b.classList.add('bad');$('#feedback').textContent='محاولة جميلة! '+task.h+' 💜';say('لا بأس، جرّب مرة أخرى. أنت تستطيع!');setTimeout(()=>b.classList.remove('bad'),250)}}
+function next(){if(!answered)return;round++;if(round===5){state.rounds++;save();update();$('#progressBar').style.width='100%';$('#challenge').replaceChildren();const h=document.createElement('h3');h.textContent='🏆 أكملت المغامرة!';const p=document.createElement('p');p.textContent='جمعت '+score+' من 5 نجوم. كل تجربة تزيد معرفتك!';$('#challenge').append(h,p);$('#feedback').textContent='عالمك الصغير أصبح أكثر إشراقاً!';$('#nextBtn').textContent='العودة إلى المختبر';$('#nextBtn').onclick=()=>close('gameModal');say('أنت بطل المختبر!');return}render();$('#nextBtn').onclick=next}
+function hint(){if(!task)return;$('#feedback').textContent='💡 '+task.h;say(task.h);beep(false)}
+function canPlay(){const today=new Date().toDateString();if(state.day!==today){state.day=today;state.minutes=0;save()}if(state.minutes>=state.dailyLimit){toast('وصلت إلى وقت اللعب المحدد لهذا اليوم.');say('نأخذ استراحة ونعود للاكتشاف لاحقاً.');return false}return true}
+function parentOpen(){const a=rand(2,8),b=rand(1,7);parentAnswer=a+b;$('#parentQuestion').textContent=a+' + '+b+' = ؟';$('#parentAnswer').value='';$('#parentFeedback').textContent='';$('#parentGate').hidden=false;$('#parentPanel').hidden=true;open('parentsModal')}
+function parentVerify(){if(Number($('#parentAnswer').value)!==parentAnswer){$('#parentFeedback').textContent='جرّب الحساب مرة أخرى.';return}$('#parentGate').hidden=true;$('#parentPanel').hidden=false;$('#parentEnergy').textContent=state.energy;$('#parentCorrect').textContent=state.correct;$('#dailyLimit').value=state.dailyLimit;$('#soundToggle').checked=state.sound;$('#motionToggle').checked=state.motion}
+function settings(){state.dailyLimit=Math.max(5,Math.min(180,Number($('#dailyLimit').value)||30));state.sound=$('#soundToggle').checked;state.motion=$('#motionToggle').checked;save();toast('تم حفظ الإعدادات.')}
+function worldAction(el){const need={flower:0,tree:3,rocket:6,star:9}[el.dataset.world]||0;if(state.energy<need){toast('اجمع '+need+' طاقات لفتح هذا العنصر.');say('كل لعبة تساعد عالمنا على النمو.');return}const msg={flower:'الزهرة ترقص بسعادة! 🌷',tree:'الشجرة تكبر وتلوّح بأغصانها! 🌳',rocket:'انطلق الصاروخ في رحلة خيالية! 🚀',star:'نجمتك تلمع في السماء! ⭐'};$('#worldMessage').textContent=msg[el.dataset.world]||msg.flower;say(msg[el.dataset.world]||msg.flower);beep(true);if(state.motion)el.animate([{transform:'translateY(0)'},{transform:'translateY(-18px)'},{transform:'translateY(0)'}],{duration:420})}
+$$('.game-card').forEach(b=>b.addEventListener('click',()=>start(b.dataset.game)));
+$$('.nav-btn').forEach(b=>b.addEventListener('click',()=>{showScreen(b.dataset.screen);update()}));
+$('#mascot').addEventListener('click',()=>{say('مرحباً يا عالم! اختر لعبة جديدة أو المس عناصر عالمك.');beep(true)});
+$('#mascot').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#mascot').click()}});
+$$('.world-item').forEach(el=>{el.addEventListener('click',()=>worldAction(el));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();worldAction(el)}})});
+$('#toolsBtn').addEventListener('click',()=>open('toolsModal'));$('#parentsBtn').addEventListener('click',parentOpen);
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
+$$('.modal-wrap').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)close(m.id)}));
+$('#hintBtn').addEventListener('click',hint);$('#nextBtn').addEventListener('click',next);
+$('#verifyParent').addEventListener('click',parentVerify);$('#parentAnswer').addEventListener('keydown',e=>{if(e.key==='Enter')parentVerify()});
+['dailyLimit','soundToggle','motionToggle'].forEach(id=>$('#'+id).addEventListener('change',settings));
+$$('[data-sticker]').forEach(b=>b.addEventListener('click',()=>{$('#toolFeedback').textContent='اختيار جميل '+b.dataset.sticker+'!';say('هذا الملصق يزيّن مختبرنا!');beep(true)}));
+$('#changeMascot').addEventListener('click',()=>{say('أنا لومي، صديقك في كل مغامرة!');$('#toolFeedback').textContent='لومي يرسل لك تحية مرحة 🤖';beep(true)});
+$('#resetProgress').addEventListener('click',()=>{if(!confirm('هل تريد إعادة ضبط التقدم؟'))return;state={...defaults};save();update();$('#parentEnergy').textContent='0';$('#parentCorrect').textContent='0';toast('تمت إعادة ضبط التقدم.')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modal-wrap.show').forEach(m=>close(m.id))});
+$('#nextBtn').onclick=next;update();
 })();
 </script>
 </body>
