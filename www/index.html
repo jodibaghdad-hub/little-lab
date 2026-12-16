@@ -99,7 +99,7 @@ function addTime(){if(!startedAt)return;state.minutes+=Math.max(1,Math.ceil((Dat
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=rand(0,i);[x[i],x[j]]=[x[j],x[i]]}return x}
 function update(){const level=1+Math.floor(state.energy/5);$('#energyCount').textContent=state.energy;$('#worldEnergy').textContent=state.energy;$('#worldLevel').textContent='المستوى '+level;$('#worldLevel2').textContent='المستوى '+level;$('#progressEnergy').textContent=state.energy;$('#progressCorrect').textContent=state.correct;$('#progressRounds').textContent=state.rounds;$('#progressLevel').textContent=level;$$('.world-item').forEach((el)=>{const need={flower:0,tree:3,rocket:6,star:9}[el.dataset.world]||0;el.classList.toggle('locked',state.energy<need)})}
-function showScreen(id,fromPop=false){if(!$('#'+id))return;$('.screen').forEach(x=>x.classList.toggle('active',x.id===id));$('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));if(!fromPop)pushView(id)}
+function showScreen(id,fromPop=false){if(!$('#'+id))return;$$('.screen').forEach(x=>x.classList.toggle('active',x.id===id));$$('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));if(!fromPop)pushView(id)}
 const titles={shapes:'الأشكال والألوان',letters:'عالم الحروف',math:'مغامرة الأرقام',logic:'المحقق الذكي',coding:'أوامر الروبوت',science:'مختبر العلوم'};
 function makeTask(type,n){
 if(type==='shapes'){
