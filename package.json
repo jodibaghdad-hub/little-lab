@@ -1,0 +1,16 @@
+{
+  "name": "little-lab",
+  "version": "1.0.0",
+  "description": "مختبر الصغار - ألعاب تعليمية تفاعلية للأطفال من 3 إلى 10 سنوات",
+  "main": "www/index.html",
+  "scripts": {
+    "build": "echo \"Web bundle ready in www/\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
