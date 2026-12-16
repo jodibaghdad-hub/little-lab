@@ -36,6 +36,131 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Install dependencies and initialize Android
+        run: |
+          npm install
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Install native Arabic female-priority TextToSpeech bridge
+        run: |
+          mkdir -p android/app/src/main/java/com/oshi/littlelab
+          cat > android/app/src/main/java/com/oshi/littlelab/MainActivity.java <<'JAVA'
+          package com.oshi.littlelab;
+
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.speech.tts.TextToSpeech;
+          import android.speech.tts.Voice;
+          import android.webkit.JavascriptInterface;
+          import java.util.Locale;
+          import java.util.Set;
+
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              private TextToSpeech textToSpeech;
+              private final Handler mainHandler = new Handler(Looper.getMainLooper());
+              private volatile boolean ttsReady = false;
+              private volatile String pendingText = null;
+              private TTSBridge ttsBridge;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  ttsBridge = new TTSBridge();
+                  if (bridge != null && bridge.getWebView() != null) {
+                      bridge.getWebView().addJavascriptInterface(ttsBridge, "AndroidTTS");
+                  }
+                  textToSpeech = new TextToSpeech(getApplicationContext(), status -> {
+                      if (status != TextToSpeech.SUCCESS || textToSpeech == null) return;
+                      int languageResult = textToSpeech.setLanguage(new Locale("ar"));
+                      if (languageResult == TextToSpeech.LANG_MISSING_DATA ||
+                          languageResult == TextToSpeech.LANG_NOT_SUPPORTED) {
+                          ttsReady = false;
+                          return;
+                      }
+                      chooseArabicVoice();
+                      textToSpeech.setPitch(1.15f);
+                      textToSpeech.setSpeechRate(0.92f);
+                      ttsReady = true;
+                      String queued = pendingText;
+                      pendingText = null;
+                      if (queued != null) speakNow(queued);
+                  });
+              }
+
+              private void chooseArabicVoice() {
+                  if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.LOLLIPOP ||
+                      textToSpeech == null) return;
+                  try {
+                      Set<Voice> voices = textToSpeech.getVoices();
+                      if (voices == null) return;
+                      Voice firstArabic = null;
+                      Voice preferredFemale = null;
+                      for (Voice voice : voices) {
+                          Locale locale = voice.getLocale();
+                          if (locale == null || !"ar".equalsIgnoreCase(locale.getLanguage())) continue;
+                          if (firstArabic == null) firstArabic = voice;
+                          String identity = (voice.getName() + " " + voice.toString()).toLowerCase(Locale.ROOT);
+                          if (identity.contains("female") || identity.contains("woman") ||
+                              identity.contains("zira") || identity.contains("hoda") ||
+                              identity.contains("laila") || identity.contains("sara") ||
+                              identity.contains("sahar") || identity.contains("salma") ||
+                              identity.contains("mona")) {
+                              preferredFemale = voice;
+                              break;
+                          }
+                      }
+                      Voice selected = preferredFemale != null ? preferredFemale : firstArabic;
+                      if (selected != null) textToSpeech.setVoice(selected);
+                  } catch (Exception ignored) { }
+              }
+
+              private void speakNow(String text) {
+                  if (textToSpeech == null || !ttsReady || text == null || text.trim().isEmpty()) return;
+                  textToSpeech.stop();
+                  textToSpeech.setPitch(1.15f);
+                  textToSpeech.setSpeechRate(0.92f);
+                  textToSpeech.speak(text.trim(), TextToSpeech.QUEUE_FLUSH, null, "littlelab-" + System.nanoTime());
+              }
+
+              public class TTSBridge {
+                  @JavascriptInterface
+                  public void speak(String text) {
+                      if (text == null || text.trim().isEmpty()) return;
+                      mainHandler.post(() -> {
+                          if (ttsReady) speakNow(text);
+                          else pendingText = text;
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void stop() {
+                      mainHandler.post(() -> {
+                          pendingText = null;
+                          if (textToSpeech != null) textToSpeech.stop();
+                      });
+                  }
+              }
+
+              @Override
+              public void onDestroy() {
+                  if (textToSpeech != null) {
+                      textToSpeech.stop();
+                      textToSpeech.shutdown();
+                      textToSpeech = null;
+                  }
+                  ttsReady = false;
+                  pendingText = null;
+                  super.onDestroy();
+              }
+          }
+          JAVA
+
       - name: Build Debug APK
         run: |
           cd android
