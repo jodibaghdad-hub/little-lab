@@ -36,14 +36,6 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Install dependencies and initialize Android
-        run: |
-          npm install
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
-          npx cap sync android
-
       - name: Install native Arabic female-priority TextToSpeech bridge
         run: |
           mkdir -p android/app/src/main/java/com/oshi/littlelab
@@ -160,6 +152,18 @@ jobs:
               }
           }
           JAVA
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          source = manifest.read_text()
+          if "<action android:name=\"android.intent.action.TTS_SERVICE\" />" not in source:
+              source = source.replace(
+                  "<application",
+                  '<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\\n    <application',
+                  1
+              )
+              manifest.write_text(source)
+          PY
 
       - name: Build Debug APK
         run: |
