@@ -1,0 +1,6 @@
+{
+  "appId": "com.oshi.littlelab",
+  "appName": "مختبر الصغار",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
