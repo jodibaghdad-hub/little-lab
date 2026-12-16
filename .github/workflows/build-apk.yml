@@ -159,7 +159,7 @@ jobs:
           if "<action android:name=\"android.intent.action.TTS_SERVICE\" />" not in source:
               source = source.replace(
                   "<application",
-                  '<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\\n    <application',
+                  '<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n    <application',
                   1
               )
               manifest.write_text(source)
