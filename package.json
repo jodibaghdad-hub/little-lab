@@ -1,7 +1,7 @@
 {
   "name": "little-lab",
   "version": "1.0.0",
-  "description": "مختبر الصغار - ألعاب تعليمية تفاعلية للأطفال من 3 إلى 10 سنوات",
+  "description": "مختبر الصغار - تطبيق ألعاب تعليمية تفاعلية للأطفال من 3 إلى 10 سنوات",
   "main": "www/index.html",
   "scripts": {
     "build": "echo \"Web bundle ready in www/\""
