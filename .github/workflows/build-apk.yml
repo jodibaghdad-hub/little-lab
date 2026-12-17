@@ -305,12 +305,12 @@ jobs:
           p = Path("android/app/build.gradle")
           s = p.read_text(encoding="utf-8")
           vc = int(os.environ["VERSION_CODE"])
-          if not re.search(r"versionCode\\s+\\d+", s):
+          if not re.search(r"versionCode\s+\d+", s):
               raise SystemExit("Could not locate versionCode in android/app/build.gradle")
-          s = re.sub(r"versionCode\\s+\\d+", f"versionCode {vc}", s, count=1)
-          if not re.search(r"versionName\\s+['\"][^'\"]+['\"]", s):
+          s = re.sub(r"versionCode\s+\d+", f"versionCode {vc}", s, count=1)
+          if not re.search(r"versionName\s+['\"][^'\"]+['\"]", s):
               raise SystemExit("Could not locate versionName in android/app/build.gradle")
-          s = re.sub(r"versionName\\s+['\"][^'\"]+['\"]", 'versionName "1.0.' + str(vc) + '"', s, count=1)
+          s = re.sub(r"versionName\s+['\"][^'\"]+['\"]", 'versionName "1.0.' + str(vc) + '"', s, count=1)
           signing = '''
           android {
               signingConfigs {
