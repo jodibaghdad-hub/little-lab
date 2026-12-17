@@ -183,20 +183,20 @@ jobs:
 
               # The existing bridge-install step creates TextToSpeech when needed.
               # For an existing engine, normalize every speech-rate and pitch setting.
-              if re.search(r"\\bTextToSpeech\\b", source):
-                  if re.search(r"setSpeechRate\\s*\\(", source):
-                      source = re.sub(r"setSpeechRate\\s*\\([^)]*\\)", "setSpeechRate(0.86f)", source)
-                  if re.search(r"setPitch\\s*\\(", source):
-                      source = re.sub(r"setPitch\\s*\\([^)]*\\)", "setPitch(1.08f)", source)
+              if re.search(r"\bTextToSpeech\b", source):
+                  if re.search(r"setSpeechRate\s*\(", source):
+                      source = re.sub(r"setSpeechRate\s*\([^)]*\)", "setSpeechRate(0.86f)", source)
+                  if re.search(r"setPitch\s*\(", source):
+                      source = re.sub(r"setPitch\s*\([^)]*\)", "setPitch(1.08f)", source)
 
                   # If a TTS instance exists but its configuration calls are absent,
                   # add them immediately after the Arabic language selection.
                   if "setSpeechRate(0.86f)" not in source or "setPitch(1.08f)" not in source:
-                      language_line = re.search(r"^([ \\t]*).*?setLanguage\\s*\\([^;]*\\);", source, re.MULTILINE)
+                      language_line = re.search(r"^([ \t]*).*?setLanguage\s*\([^;]*\);", source, re.MULTILINE)
                       if language_line:
                           indent = language_line.group(1)
-                          additions = indent + "textToSpeech.setSpeechRate(0.86f);\\n" + indent + "textToSpeech.setPitch(1.08f);"
-                          source = source[:language_line.end()] + "\\n" + additions + source[language_line.end():]
+                          additions = indent + "textToSpeech.setSpeechRate(0.86f);\n" + indent + "textToSpeech.setPitch(1.08f);"
+                          source = source[:language_line.end()] + "\n" + additions + source[language_line.end():]
               if source != original:
                   path.write_text(source, encoding="utf-8")
                   updated += 1
