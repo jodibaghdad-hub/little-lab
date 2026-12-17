@@ -1,0 +1,67 @@
+name: Send Little Lab test notification
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Notification title
+        required: true
+        default: "مختبر الصغار"
+        type: string
+      body:
+        description: Notification message
+        required: true
+        default: "هذا إشعار تجريبي للتأكد من وصول التنبيهات."
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send FCM topic notification
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          NOTIFICATION_TITLE: ${{ inputs.title }}
+          NOTIFICATION_BODY: ${{ inputs.body }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
+            echo "::error::Missing repository secret FIREBASE_SERVICE_ACCOUNT_JSON."
+            exit 1
+          fi
+          python -m pip install --quiet google-auth requests
+          python - <<'PY'
+          import json, os, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+
+          info = json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT_JSON"])
+          project_id = info.get("project_id")
+          if not project_id:
+              raise SystemExit("Service account JSON is missing project_id.")
+          credentials = service_account.Credentials.from_service_account_info(
+              info,
+              scopes=["https://www.googleapis.com/auth/firebase.messaging"]
+          )
+          credentials.refresh(Request())
+          payload = {"message": {
+              "topic": "little_lab_updates",
+              "notification": {
+                  "title": os.environ["NOTIFICATION_TITLE"],
+                  "body": os.environ["NOTIFICATION_BODY"]
+              }
+          }}
+          response = requests.post(
+              f"https://fcm.googleapis.com/v1/projects/{project_id}/messages:send",
+              headers={"Authorization": f"Bearer {credentials.token}",
+                       "Content-Type": "application/json"},
+              json=payload, timeout=30
+          )
+          if not response.ok:
+              print(response.text[:2000])
+              response.raise_for_status()
+          print("FCM accepted:", response.json().get("name", "message accepted"))
+          PY
