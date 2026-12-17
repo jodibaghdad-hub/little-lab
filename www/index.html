@@ -527,7 +527,7 @@ function workshopWin(){
  const walk=()=>{
   board?.querySelectorAll('.lumi-here,.lumi-stop').forEach(x=>x.classList.remove('lumi-here','lumi-stop'));
   const cell=target[step],tile=board?.querySelector('[data-tile-index="'+cell+'"]');if(tile)tile.classList.add('lumi-here');
-  if(route&&step<route.length-1){step++;workshopTimers.push(setTimeout(walk,260));return}
+  if(step<target.length-1){step++;workshopTimers.push(setTimeout(walk,260));return}
   if(route){
    const first=workshopRewardFirstTime();
    if(success){success.hidden=false;success.textContent=first?'رائع! وصل لومي إلى النجمة الذهبية ⭐ أُضيفت نجمة وطاقة إلى عالمك.':'أحسنت! وصل لومي إلى النجمة من جديد.'}
@@ -535,7 +535,9 @@ function workshopWin(){
    if(first&&state?.narrationEnabled!==false&&typeof speakText==='function')speakText('أحسنت! وصل لومي إلى النجمة الذهبية.');
    try{if(typeof beep==='function')beep(true)}catch(e){}workshopBusy=false;
   }else{
-   if(tile){tile.classList.add('lumi-stop','path-error')}
+   if(tile)tile.classList.add('lumi-stop');
+   const brokenCell=workshopLevel.route[target.length],brokenTile=brokenCell===undefined?null:board?.querySelector('[data-tile-index="'+brokenCell+'"]');
+   if(brokenTile)brokenTile.classList.add('path-error');
    if(hint)hint.textContent='الطريق غير مكتمل، حاول تدوير هذه القطعة!';
    if(state?.narrationEnabled!==false&&typeof speakText==='function')speakText('الطريق غير مكتمل، حاول تدوير هذه القطعة!');
    if(run)run.disabled=false;workshopBusy=false;
