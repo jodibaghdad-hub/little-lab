@@ -493,14 +493,14 @@ function hasOpen(tile,dir){return workshopHasOpen(tile,dir)}
 function workshopPorts(tile){let mask=0;for(const d of pathDirs)if(hasOpen(tile,d.index))mask|=d.bit;return mask}
 function workshopMakeLevel(id){
  const n=id<=10?3:id<=20?4:5,route=workshopMakePath(id,n),tiles=Array(n*n).fill(null),routeSet=new Set(route);
- const addEdge=(a,b)=>{const ar=Math.floor(a/n),ac=a%n,br=Math.floor(b/n),bc=b%n,d=pathDirs.find(x=>ar+x.r===br&&ac+x.c===bc);if(!d)return;if(!tiles[a])tiles[a]={kind:'path',baseDirs:[],rot:0};if(!tiles[b])tiles[b]={kind:'path',baseDirs:[],rot:0};if(!tiles[a].baseDirs.includes(d.index))tiles[a].baseDirs.push(d.index);if(!tiles[b].baseDirs.includes(d.op===1?0:d.op===2?3:d.op===4?2:1))tiles[b].baseDirs.push(d.op===1?0:d.op===2?3:d.op===4?2:1)};
+ const addEdge=(a,b)=>{const ar=Math.floor(a/n),ac=a%n,br=Math.floor(b/n),bc=b%n,d=pathDirs.find(x=>ar+x.r===br&&ac+x.c===bc);if(!d)return;if(!tiles[a])tiles[a]={kind:'path',baseDirs:[],rot:0};if(!tiles[b])tiles[b]={kind:'path',baseDirs:[],rot:0};if(!tiles[a].baseDirs.includes(d.index))tiles[a].baseDirs.push(d.index);const opposite=(d.index+2)%4;if(!tiles[b].baseDirs.includes(opposite))tiles[b].baseDirs.push(opposite)};
  for(let i=1;i<route.length;i++)addEdge(route[i-1],route[i]);
  if(id>=8&&id%3===2){for(let p=1;p<route.length-1;p++){const cell=route[p],r=Math.floor(cell/n),c=cell%n,candidate=pathDirs.find(d=>{const rr=r+d.r,cc=c+d.c,v=rr*n+cc;return rr>=0&&cc>=0&&rr<n&&cc<n&&!routeSet.has(v)&&((id+v)%2===0)});if(candidate){addEdge(cell,(r+candidate.r)*n+c+candidate.c);break}}}
  const blockCount=id<6?0:id<11?1:id<16?2:id<21?3:id<26?4:5;let placed=0;
  for(let k=0;k<n*n&&placed<blockCount;k++){const v=(id*7+k*11)%(n*n);if(!tiles[v]){tiles[v]={kind:'block',baseDirs:[],rot:0};placed++}}
  route.forEach((cell,i)=>{tiles[cell].kind=i===0?'start':i===route.length-1?'goal':'path'});
  tiles.forEach((t,i)=>{if(t&&t.kind!=='block')t.baseDirs.sort((a,b)=>a-b)});
- route.forEach((cell,i)=>{const t=tiles[cell];t.rot=(i===0||i===route.length-1)?0:1+((id+i*2)%3)});
+ tiles.forEach(t=>{if(t&&t.kind!=='block'&&t.kind!=='start'&&t.kind!=='goal')t.rot=1});route.forEach(cell=>{const t=tiles[cell];if(t)t.rot=(t.kind==='start'||t.kind==='goal')?0:1});
  return{id,n,route,tiles,title:workshopTitles[id-1]};
 }
 function workshopGoalIndex(){return workshopTiles.findIndex(t=>t?.kind==='goal')}
