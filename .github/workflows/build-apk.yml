@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -493,3 +496,36 @@ jobs:
         with:
           name: little-lab-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Prepare update metadata
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          code = int(os.environ["VERSION_CODE"])
+          with open("update.json", "w", encoding="utf-8") as f:
+              json.dump({
+                  "versionCode": code,
+                  "versionName": f"1.0.{code}",
+                  "apk": "https://github.com/jodibaghdad-hub/little-lab/releases/download/latest/app-release.apk",
+                  "notes": "إضافة لعبة ليغو لومي وتحسينات مختبر الصغار"
+              }, f, ensure_ascii=False, indent=2)
+          PY
+
+      - name: Publish permanent latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Little Lab - Latest Update
+          body: |
+            أحدث إصدار من تطبيق مختبر الصغار.
+            حمّل ملف APK وثبّته فوق النسخة الحالية دون حذف بياناتك.
+          files: |
+            android/app/build/outputs/apk/release/app-release.apk
+            update.json
+          make_latest: true
+          prerelease: false
+          draft: false
+          fail_on_unmatched_files: true
+          overwrite_files: true
