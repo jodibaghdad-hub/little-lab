@@ -490,7 +490,7 @@ function workshopMakeLevel(id){
  const blockCount=id<6?0:id<11?1:id<16?2:id<21?3:id<26?4:5;
  let placed=0;for(let k=0;k<n*n&&placed<blockCount;k++){const v=(id*7+k*11)%(n*n);if(!tiles[v]){tiles[v]={kind:'block',mask:0,turns:0};placed++}}
  route.forEach((cell,i)=>{tiles[cell].kind=i===0?'start':i===route.length-1?'goal':tiles[cell].kind==='path'?'path':tiles[cell].kind});
- tiles.forEach((t,i)=>{if(t&&t.kind!=='block'){t.turns=1+((id*5+i*3+1)%3)}});
+ tiles.forEach((t,i)=>{if(t&&t.kind!=='block'){t.turns=(t.kind==='start'||t.kind==='goal')?0:1+((id*5+i*3+1)%3)}});
  return{id,n,route,tiles,title:workshopTitles[id-1]};
 }
 /* اتجاهات الفتحات: 0 أعلى، 1 يمين، 2 أسفل، 3 يسار */
