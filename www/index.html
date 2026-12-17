@@ -180,11 +180,11 @@ svg:not(.island-3d),svg:not(.island-3d) *, .game-card::before,.game-card::after,
 .path-tile{position:relative;min-width:0;min-height:0;border-radius:clamp(12px,3vw,21px);background:linear-gradient(145deg,#fff,#dce5fb);border:1px solid #ffffffd9;box-shadow:inset 0 3px 5px #fff,0 6px 0 #aebde2,0 10px 15px #53648c25;display:grid;place-items:center;overflow:hidden;touch-action:manipulation;transform-style:preserve-3d;transition:transform .16s,filter .2s,box-shadow .2s}
 .path-tile:active{transform:translateY(3px) scale(.98)}.path-tile.empty-tile{background:linear-gradient(145deg,#edf0fa,#dfe5f3);box-shadow:inset 0 2px 5px #fff,0 3px 0 #c4cde2;opacity:.82}
 .path-tile.blocked{background:linear-gradient(145deg,#9aa4c5,#65749f);box-shadow:inset 0 3px 5px #d8def0,0 6px 0 #505c84}
-.tile-road{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-.tile-road.turning{transform:rotateY(68deg) rotateZ(90deg)}
-.road-arm{position:absolute;left:calc(50% - 5px);top:0;width:10px;height:50%;border-radius:10px;background:linear-gradient(90deg,#56b9e8,#d2fbff 45%,#478bd6);box-shadow:0 0 8px #63d9ff;pointer-events:none}
-.road-arm[hidden]{display:none}.arm-e{transform:rotate(90deg);transform-origin:50% 100%}.arm-s{transform:rotate(180deg);transform-origin:50% 100%}.arm-w{transform:rotate(-90deg);transform-origin:50% 100%}
-.road-hub{position:absolute;left:50%;top:50%;width:21px;height:21px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7de8ff 55%,#5489dc);box-shadow:0 0 0 3px #ffffffaa,0 0 12px #64dfff}
+.tile-road-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.energy-channel{fill:none;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #55dfff) drop-shadow(0 1px 2px #326caa)}
+.energy-hub{fill:#c9fbff;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 4px #58dfff)}
+.path-tile.connected .energy-channel{stroke:#ffd66b;filter:drop-shadow(0 0 4px #ffd66b) drop-shadow(0 1px 2px #bd8528)}
+.path-tile.connected .energy-hub{fill:#fff0a8;filter:drop-shadow(0 0 5px #ffd45c)}
 .tile-marker{position:absolute;z-index:2;font-size:clamp(22px,6vw,35px);filter:drop-shadow(0 3px 3px #34436a55);pointer-events:none}
 .path-tile.start,.path-tile.goal{outline:2px solid #f2cb70;outline-offset:-3px}
 .path-tile.connected{filter:brightness(1.06);box-shadow:inset 0 3px 5px #fff,0 6px 0 #9dbbe0,0 0 0 2px #76ddff,0 0 15px #60d9ff99}
@@ -201,10 +201,11 @@ svg:not(.island-3d),svg:not(.island-3d) *, .game-card::before,.game-card::after,
 .path-tile{background:linear-gradient(145deg,#ffffff 0%,#edf2ff 38%,#cbd8f3 100%);border:1px solid #ffffff;box-shadow:inset 0 3px 6px #fff,inset 0 -3px 7px #9aadd344,0 7px 0 #9eafd7,0 11px 18px #53648c2b}
 .path-tile.start{background:linear-gradient(145deg,#e9fcff,#c3eaff 60%,#9dc8f0);outline:2px solid #78d8ff}
 .path-tile.goal{background:linear-gradient(145deg,#fff9df,#ffe6a0 60%,#f1c76a);outline:2px solid #f5c85c}
-.tile-road{filter:drop-shadow(0 2px 2px #4e78b455)}
-.road-arm{width:clamp(9px,2.6vw,13px);background:linear-gradient(90deg,#258cc9 0%,#8ceaff 35%,#efffff 50%,#7adfff 70%,#318ed1 100%);box-shadow:inset 0 0 2px #fff,0 0 8px #5edaff,0 0 2px #2878b8}
-.road-hub{width:clamp(18px,5vw,25px);height:clamp(18px,5vw,25px);background:radial-gradient(circle at 32% 25%,#fff 0%,#bffaff 28%,#5ecff2 62%,#397cc8 100%);box-shadow:inset 0 2px 3px #fff,0 0 0 3px #ffffffc9,0 0 13px #64dfff}
+.tile-road-svg{filter:drop-shadow(0 2px 2px #4e78b455)}
+.energy-channel{stroke-width:12}
 .tile-marker{font-size:clamp(25px,7vw,39px);filter:drop-shadow(0 3px 2px #34436a70) drop-shadow(0 0 5px #fff)}
+.lumi-robot{width:clamp(38px,10vw,54px);height:clamp(38px,10vw,54px);display:grid;place-items:center}
+.lumi-robot svg{width:100%;height:100%;filter:drop-shadow(0 3px 3px #34436a70)}
 .path-tile.connected{background:linear-gradient(145deg,#fffdf0,#e6f8ff 55%,#d2e2ff);box-shadow:inset 0 3px 7px #fff,0 7px 0 #9eb9dc,0 0 0 2px #77ddff,0 0 17px #60d9ffb5}
 .path-tile.goal-connected{box-shadow:inset 0 3px 7px #fff,0 7px 0 #e1b84f,0 0 0 3px #ffd76c,0 0 22px #ffd56c}
 .path-tile.lumi-here{animation:lumiTilePulse .45s ease}
@@ -483,19 +484,19 @@ function workshopMakePath(id,n){
 }
 function workshopMakeLevel(id){
  const n=id<=10?3:id<=20?4:5,route=workshopMakePath(id,n),tiles=Array(n*n).fill(null),routeSet=new Set(route);
- const addEdge=(a,b)=>{const ar=Math.floor(a/n),ac=a%n,br=Math.floor(b/n),bc=b%n;const d=pathDirs.find(x=>ar+x.r===br&&ac+x.c===bc);if(!d)return;if(!tiles[a])tiles[a]={mask:0,turns:0,kind:'path'};if(!tiles[b])tiles[b]={mask:0,turns:0,kind:'path'};tiles[a].mask|=d.bit;tiles[b].mask|=d.op};
+ const addEdge=(a,b)=>{const ar=Math.floor(a/n),ac=a%n,br=Math.floor(b/n),bc=b%n;const d=pathDirs.find(x=>ar+x.r===br&&ac+x.c===bc);if(!d)return;if(!tiles[a])tiles[a]={mask:0,rotation:0,kind:'path'};if(!tiles[b])tiles[b]={mask:0,rotation:0,kind:'path'};tiles[a].mask|=d.bit;tiles[b].mask|=d.op};
  for(let i=1;i<route.length;i++)addEdge(route[i-1],route[i]);
  /* Add a short side spur in selected advanced puzzles to introduce T-junction tiles. */
  if(id>=8&&id%3===2){for(let p=1;p<route.length-1;p++){const cell=route[p],r=Math.floor(cell/n),c=cell%n;const candidate=pathDirs.find(d=>{const rr=r+d.r,cc=c+d.c,v=rr*n+cc;return rr>=0&&cc>=0&&rr<n&&cc<n&&!routeSet.has(v)&&((id+v)%2===0)});if(candidate){const v=(r+candidate.r)*n+c+candidate.c;addEdge(cell,v);break}}}
  const blockCount=id<6?0:id<11?1:id<16?2:id<21?3:id<26?4:5;
- let placed=0;for(let k=0;k<n*n&&placed<blockCount;k++){const v=(id*7+k*11)%(n*n);if(!tiles[v]){tiles[v]={kind:'block',mask:0,turns:0};placed++}}
+ let placed=0;for(let k=0;k<n*n&&placed<blockCount;k++){const v=(id*7+k*11)%(n*n);if(!tiles[v]){tiles[v]={kind:'block',mask:0,rotation:0};placed++}}
  route.forEach((cell,i)=>{tiles[cell].kind=i===0?'start':i===route.length-1?'goal':tiles[cell].kind==='path'?'path':tiles[cell].kind});
- tiles.forEach((t,i)=>{if(t&&t.kind!=='block'){t.turns=(t.kind==='start'||t.kind==='goal')?0:1+((id*5+i*3+1)%3)}});
+ tiles.forEach((t,i)=>{if(t&&t.kind!=='block'){t.rotation=(t.kind==='start'||t.kind==='goal')?0:1+((id*5+i*3+1)%3)}});
  return{id,n,route,tiles,title:workshopTitles[id-1]};
 }
 /* اتجاهات الفتحات: 0 أعلى، 1 يمين، 2 أسفل، 3 يسار */
 function workshopRotateMask(mask,rot){let out=mask&15;for(let i=0;i<((rot%4)+4)%4;i++)out=((out<<1)&15)|(out>>3);return out}
-function workshopPorts(t){return t&&t.kind!=='block'?workshopRotateMask(t.mask||0,t.turns||0):0}
+function workshopPorts(t){return t&&t.kind!=='block'?workshopRotateMask(t.mask||0,t.rotation||0):0}
 function workshopGoalIndex(){return workshopTiles.findIndex(t=>t?.kind==='goal')}
 function workshopConnections(){
  const l=workshopLevel;if(!l)return{seen:new Set(),parent:new Map(),order:[],distance:new Map()};
@@ -539,14 +540,23 @@ function workshopRender(){
  const title=$('#workshopStageTitle'),meta=$('#workshopStageMeta'),stars=$('#workshopStars'),bar=$('#workshopStageBar'),board=$('#workshopBoard'),fill=$('#workshopProgressFill'),success=$('#workshopSuccess'),run=$('#workshopRun');
  if(title)title.textContent=workshopLevel.title;if(meta)meta.textContent='المرحلة '+id+' من 30 · شبكة '+workshopLevel.n+'×'+workshopLevel.n;if(stars)stars.textContent=workshopState.stars.length+' / 30 ⭐';if(fill)fill.style.width=(workshopState.stars.length/30*100)+'%';
  if(bar){bar.replaceChildren();for(let k=1;k<=30;k++){const x=document.createElement('button');x.type='button';x.className='path-level'+(k<=workshopUnlocked()?' open':'')+(k===id?' current':'');x.textContent=k;x.disabled=k>workshopUnlocked();x.setAttribute('aria-label','المرحلة '+k);x.addEventListener('click',()=>workshopSelectLevel(k));bar.append(x)}}
- if(board){board.style.setProperty('--path-size',workshopLevel.n);board.replaceChildren();workshopTiles.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='path-tile'+(t?.kind==='block'?' blocked':'')+(t?.kind==='start'?' start':'')+(t?.kind==='goal'?' goal':'')+(!t?' empty-tile':'');b.dataset.tileIndex=i;b.setAttribute('aria-label',t?.kind==='block'?'حاجز مقفل':t?.kind==='start'?'بداية لومي':t?.kind==='goal'?'النجمة الذهبية':t?'قطعة طريق، اضغط لتدويرها':'بلاطة فارغة');if(t&&t.kind!=='block'){const road=document.createElement('span');road.className='tile-road';pathDirs.forEach(d=>{const arm=document.createElement('i');arm.className='road-arm arm-'+d.name;arm.hidden=!(workshopPorts(t)&d.bit);road.append(arm)});const hub=document.createElement('i');hub.className='road-hub';road.append(hub);b.append(road);if(t.kind==='start'||t.kind==='goal'){const m=document.createElement('span');m.className='tile-marker';m.textContent=t.kind==='start'?'🤖':'⭐';b.append(m)}}else if(t?.kind==='block'){const m=document.createElement('span');m.className='tile-marker';m.textContent='🔒';b.append(m)}b.addEventListener('click',()=>workshopTurn(i));board.append(b)})}
+ if(board){board.style.setProperty('--path-size',workshopLevel.n);board.replaceChildren();workshopTiles.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='path-tile'+(t?.kind==='block'?' blocked':'')+(t?.kind==='start'?' start':'')+(t?.kind==='goal'?' goal':'')+(!t?' empty-tile':'');b.dataset.tileIndex=i;b.setAttribute('aria-label',t?.kind==='block'?'حاجز مقفل':t?.kind==='start'?'بداية لومي':t?.kind==='goal'?'النجمة الذهبية':t?'قطعة طريق، اضغط لتدويرها':'بلاطة فارغة');if(t&&t.kind!=='block'){
+ const ns='http://www.w3.org/2000/svg',ports=workshopPorts(t),svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('class','tile-road-svg');svg.setAttribute('aria-hidden','true');
+ const defs=document.createElementNS(ns,'defs'),grad=document.createElementNS(ns,'linearGradient');grad.id='pathEnergy'+i;grad.setAttribute('x1','0');grad.setAttribute('y1','0');grad.setAttribute('x2','1');grad.setAttribute('y2','0');
+ [['0','#238acb'],['.35','#a7f4ff'],['.5','#ffffff'],['.7','#83e6ff'],['1','#318acb']].forEach(([offset,color])=>{const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);grad.append(stop)});defs.append(grad);svg.append(defs);
+ pathDirs.forEach(d=>{if(!(ports&d.bit))return;const line=document.createElementNS(ns,'path');line.setAttribute('d',d.name==='n'?'M50 50 L50 0':d.name==='e'?'M50 50 L100 50':d.name==='s'?'M50 50 L50 100':'M50 50 L0 50');line.setAttribute('class','energy-channel');line.setAttribute('stroke','url(#pathEnergy'+i+')');svg.append(line)});
+ const hub=document.createElementNS(ns,'circle');hub.setAttribute('cx','50');hub.setAttribute('cy','50');hub.setAttribute('r','5');hub.setAttribute('class','energy-hub');svg.append(hub);b.append(svg);
+ if(t.kind==='start'){const m=document.createElement('span');m.className='tile-marker lumi-robot';m.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lumiBody" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#b9d5f4"/><stop offset="1" stop-color="#708ebc"/></linearGradient></defs><path d="M32 9V4" stroke="#718cb8" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="4" r="3" fill="#65dfff"/><rect x="9" y="15" width="46" height="36" rx="11" fill="url(#lumiBody)" stroke="#fff" stroke-width="2"/><rect x="15" y="22" width="34" height="22" rx="7" fill="#263b62"/><circle cx="24" cy="32" r="4" fill="#a8f5ff"/><circle cx="40" cy="32" r="4" fill="#a8f5ff"/><path d="M25 39h14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M5 25v15M59 25v15" stroke="#e45c72" stroke-width="5" stroke-linecap="round"/><path d="M20 53h24" stroke="#7893bd" stroke-width="4" stroke-linecap="round"/></svg>';b.append(m)}
+ if(t.kind==='goal'){const m=document.createElement('span');m.className='tile-marker';m.textContent='⭐';b.append(m)}
+ }else if(t?.kind==='block'){const m=document.createElement('span');m.className='tile-marker';m.textContent='🔒';b.append(m)}b.addEventListener('click',()=>workshopTurn(i));board.append(b)})}
  if(success)success.hidden=true;if(run){run.disabled=false;run.textContent='انطلق يا لومي!';delete run.dataset.workshopNext}
  workshopHint(id===1?'ابدأ من لومي: دوّر القطعة الوسطى لتصل إلى النجمة!':'دوّر قطع الطريق حتى يتصل لومي بالنجمة الذهبية.');
  }catch(e){console.error('smart path render',e);workshopHint('تعذر عرض المرحلة. أعد فتح تبويب ألعابي.')}
 }
 function workshopTurn(i){
- if(workshopBusy)return;const t=workshopTiles[i];if(!t||t.kind==='block')return;t.turns=(t.turns+1)%4;
- const b=document.querySelector('[data-tile-index="'+i+'"]'),road=b?.querySelector('.tile-road');if(road){road.classList.remove('turning');void road.offsetWidth;road.classList.add('turning');road.querySelectorAll('.road-arm').forEach((x,j)=>x.hidden=!(workshopPorts(t)&pathDirs[j].bit))}
+ if(workshopBusy)return;const t=workshopTiles[i];if(!t||t.kind==='block')return;t.rotation=(t.rotation+1)%4;
+ const b=document.querySelector('[data-tile-index="'+i+'"]');if(b){const fresh=workshopRenderTileVisual;}
  try{if(typeof beep==='function')beep(false)}catch(e){}
  const data=workshopSyncConnections();const goal=workshopGoalIndex();workshopHint(goal>=0&&data.seen.has(goal)?'وصل الضوء إلى النجمة! اضغط «انطلق يا لومي!»':'المسار المضيء يوضح الفتحات المتصلة من لومي. تابع تدوير القطع حتى النجمة!');
 }
