@@ -553,12 +553,6 @@ function workshopBuildPathTo(end,parent,start){
  while(x!==start&&guard++<workshopTiles.length){x=parent.get(x);if(x===undefined)return[];path.push(x)}
  return path.reverse();
 }
-function workshopFindRoute(){
- const start=workshopTiles.findIndex(t=>t?.kind==='start'),goal=workshopGoalIndex();
- if(start<0||goal<0)return null;
- const data=workshopConnections();if(!data.seen.has(goal))return null;const route=workshopBuildPathTo(goal,data.parent,start);if(route.length<2)return null;const before=route[route.length-2],a=workshopTiles[before],z=workshopTiles[goal],ar=Math.floor(before/workshopLevel.n),ac=before%workshopLevel.n,gr=Math.floor(goal/workshopLevel.n),gc=goal%workshopLevel.n,dir=pathDirs.find(d=>ar+d.r===gr&&ac+d.c===gc);if(!dir||!(workshopPorts(a)&dir.bit)||!(workshopPorts(z)&dir.op))return null;return route;
-}
-function workshopSolved(){return workshopFindRoute()!==null}
 function workshopSyncConnections(){
  const data=workshopConnections(),board=$('#workshopBoard');
  if(board)board.querySelectorAll('.path-tile').forEach((el,i)=>{el.classList.toggle('connected',data.seen.has(i));el.classList.toggle('goal-connected',workshopTiles[i]?.kind==='goal'&&data.seen.has(i))});
