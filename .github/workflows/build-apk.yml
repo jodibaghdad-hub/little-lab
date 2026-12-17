@@ -31,6 +31,21 @@ jobs:
         with:
           packages: platform-tools platforms;android-35 build-tools;35.0.0
 
+      - name: Inject build number for in-app update detection
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path("www/index.html")
+          s = p.read_text(encoding="utf-8")
+          code = os.environ["VERSION_CODE"]
+          if "window.LITTLE_LAB_BUILD_CODE" not in s:
+              s = s.replace("</head>", '<script>window.LITTLE_LAB_BUILD_CODE = ' + code + ';</script>\\n</head>', 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+
       - name: Install dependencies and initialize Android
         run: |
           npm install
@@ -520,6 +535,7 @@ jobs:
           name: Little Lab - Latest Update
           body: |
             أحدث إصدار من تطبيق مختبر الصغار.
+            versionCode: ${{ github.run_number }}
             حمّل ملف APK وثبّته فوق النسخة الحالية دون حذف بياناتك.
           files: |
             android/app/build/outputs/apk/release/app-release.apk
