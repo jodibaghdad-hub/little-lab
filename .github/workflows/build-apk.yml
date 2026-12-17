@@ -283,11 +283,10 @@ jobs:
           PY
 
       - name: Restore persistent release keystore
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: android/app/release.jks
           key: little-lab-release-keystore-v1
-          save-always: true
 
       - name: Configure persistent release signing and automatic version code
         env:
@@ -324,7 +323,7 @@ jobs:
           gradle = Path("android/app/build.gradle")
           source = gradle.read_text(encoding="utf-8")
           version_code = int(os.environ["VERSION_CODE"])
-          pattern = r"versionCode\\s+\\d+"
+          pattern = r"versionCode\s+\d+"
           if not re.search(pattern, source):
               raise SystemExit("Could not find Android versionCode in app/build.gradle")
           source = re.sub(pattern, "versionCode " + str(version_code), source, count=1)
@@ -346,10 +345,17 @@ jobs:
           }
           """
           if "signingConfigs" not in source:
-              source += "\\n" + signing_block
+              source += "\n" + signing_block
           gradle.write_text(source, encoding="utf-8")
           print("Release signing configured; versionCode=" + str(version_code))
           PY
+
+      - name: Save persistent release keystore
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: android/app/release.jks
+          key: little-lab-release-keystore-v1
 
       - name: Build Debug APK
         run: |
