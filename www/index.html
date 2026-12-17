@@ -332,6 +332,13 @@ svg:not(.island-3d),svg:not(.island-3d) *, .game-card::before,.game-card::after,
 @keyframes legoHint{50%{filter:brightness(1.4);outline:4px solid #ffd45c}}
 @keyframes legoTargetPulse{50%{box-shadow:inset 0 0 0 5px #ffd45c,0 0 24px #ffd45c}}
 @media(max-width:460px){.lego-modal{padding:12px}.lego-modal .lego-playarea{grid-template-columns:minmax(0,1fr) 112px;gap:8px}.lego-modal .lego-board-wrap,.lego-modal .lego-tray-wrap{padding:7px}.lego-modal .lego-tray{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lego-modal .lego-actions button{font-size:12px;padding:11px}}
+
+/* LEGO LUMI home card — scoped contrast correction only */
+.game-card[data-game="lego"]{background:linear-gradient(145deg,#7b4fe0 0%,#416bd8 54%,#18a9c2 100%)!important;color:#fff!important;border:1px solid #ffffff70;box-shadow:inset 0 2px 5px #ffffff55,inset 0 -7px 12px #182c7655,0 8px 18px #293c8b45!important;position:relative;overflow:hidden}
+.game-card[data-game="lego"] strong,.game-card[data-game="lego"] small{color:#fff!important;text-shadow:0 2px 4px #17245e!important;opacity:1!important}
+.game-card[data-game="lego"] .pill{background:#fff!important;color:#3d398c!important;text-shadow:none!important;box-shadow:inset 0 2px 3px #fff,0 2px 5px #17245e55!important;font-weight:900}
+.game-card[data-game="lego"] .game-icon{color:#fff!important;filter:drop-shadow(0 5px 4px #15265b88)}
+.game-card[data-game="lego"]:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff28,transparent 45%,#ffffff12);pointer-events:none}
 </style>
 </head>
 <body>
@@ -933,7 +940,19 @@ function pointerDown(e){const p=e.target.closest('.lego-piece');if(!p||p.classLi
 function pointerMove(e){if(!drag||e.pointerId!==drag.id)return;if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<7)return;if(!drag.moved){drag.moved=true;drag.piece.classList.add('lego-dragging');drag.piece.style.width=drag.rect.width+'px';drag.piece.style.height=drag.rect.height+'px';document.body.append(drag.piece)}drag.piece.style.left=(e.clientX-drag.rect.width/2)+'px';drag.piece.style.top=(e.clientY-drag.rect.height/2)+'px'}
 function pointerUp(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.moved){d.piece.classList.remove('lego-dragging');d.piece.style.left='';d.piece.style.top='';d.piece.style.width='';d.piece.style.height='';const el=document.elementFromPoint(e.clientX,e.clientY),slot=el&&el.closest('.lego-slot');if(slot&&Number(slot.dataset.slot)===Number(d.piece.dataset.target))place(d.piece,slot);else{d.parent.append(d.piece);if(slot)$('legoFeedback').textContent='هذه القطعة لها مكان آخر، جرّب مرة ثانية 💡'}}}
 const modal=$('legoPuzzleModal');if(modal){modal.addEventListener('pointerdown',pointerDown);document.addEventListener('pointermove',pointerMove,{passive:true});document.addEventListener('pointerup',pointerUp,{passive:true});document.addEventListener('pointercancel',pointerUp,{passive:true});modal.addEventListener('click',e=>{const p=e.target.closest('.lego-piece');if(p&&!p.classList.contains('lego-placed')){clearSelection();selected=p;p.classList.add('lego-selected');return}const slot=e.target.closest('.lego-slot');if(slot&&selected){place(selected,slot);return}if(e.target.closest('[data-lego-close]'))close();if(e.target.closest('#legoHintBtn'))hint();if(e.target.closest('#legoNextBtn'))next()});modal.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
-document.addEventListener('click',e=>{const card=e.target.closest('.game-card[data-game="lego"]');if(card){e.preventDefault();e.stopImmediatePropagation();open()}},true);
+const legoCard=document.querySelector('.game-card[data-game="lego"]');
+if(legoCard){
+ legoCard.addEventListener('click',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  try{
+   const modalEl=$('legoPuzzleModal');
+   if(!modalEl)throw new Error('نافذة ليغو لومي غير موجودة');
+   if(typeof open!=='function')throw new Error('دالة فتح اللعبة غير متاحة');
+   open();
+  }catch(err){console.error('[Lego Lumi] open failed:',err);}
+ });
+}
 })();
 
 document.addEventListener('click',e=>safeRun(()=>{
