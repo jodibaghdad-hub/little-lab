@@ -1101,7 +1101,7 @@ initSection('ألعابي - مسار لومي الذكي',()=>{if($('#myGamesScr
         if(window.AndroidTTS&&typeof window.AndroidTTS.openUpdate==='function') window.AndroidTTS.openUpdate(url);
         else window.open(url,'_blank','noopener');
       }catch(e){window.location.href=url}
-      primary.textContent='تم فتح رابط التحميل';
+      primary.textContent='بدأ تنزيل التحديث';
     });
     const later=document.createElement('button');later.type='button';later.textContent='لاحقاً';later.style.cssText='width:100%;padding:11px;margin-top:9px;border:0;border-radius:14px;background:#e9edfb;color:#536184;font-weight:800';
     later.addEventListener('click',()=>overlay.remove());
