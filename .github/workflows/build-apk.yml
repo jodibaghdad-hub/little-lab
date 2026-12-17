@@ -282,9 +282,14 @@ jobs:
           print("Little Lab launcher and adaptive icons generated.")
           PY
 
-      - name: Configure stable release signing and automatic version code
+      - name: Restore persistent release keystore
+        uses: actions/cache@v4
+        with:
+          path: android/app/release.jks
+          key: little-lab-release-keystore-v1
+
+      - name: Configure persistent release signing and automatic version code
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -292,30 +297,43 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${KEYSTORE_BASE64:-}" ] || [ -z "${KEYSTORE_PASSWORD:-}" ] || [ -z "${KEY_ALIAS:-}" ] || [ -z "${KEY_PASSWORD:-}" ]; then
-            echo "::error::Stable signing is not configured. Add KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD as GitHub Actions secrets. Reusing the same keystore is required for in-place app updates."
+          if [ -z "${KEYSTORE_PASSWORD:-}" ] || [ -z "${KEY_ALIAS:-}" ] || [ -z "${KEY_PASSWORD:-}" ]; then
+            echo "::error::Missing one or more required signing secrets: KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD."
             exit 1
           fi
+
           mkdir -p android/app
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/little-lab-release.keystore
-          test -s android/app/little-lab-release.keystore
+          if [ ! -s android/app/release.jks ]; then
+            echo "No cached keystore found; generating the first persistent release key."
+            keytool -genkeypair -v \
+              -keystore android/app/release.jks \
+              -storetype JKS \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 4096 -validity 10000 \
+              -dname "CN=Omar Hassan, OU=Oshi, O=Oshi, L=Baghdad, ST=Baghdad, C=IQ"
+          else
+            echo "Restored the existing persistent release keystore."
+          fi
+
           python3 - <<'PY'
           from pathlib import Path
           import os, re
-          p = Path("android/app/build.gradle")
-          s = p.read_text(encoding="utf-8")
-          vc = int(os.environ["VERSION_CODE"])
-          if not re.search(r"versionCode\s+\d+", s):
-              raise SystemExit("Could not locate versionCode in android/app/build.gradle")
-          s = re.sub(r"versionCode\s+\d+", f"versionCode {vc}", s, count=1)
-          if not re.search(r"versionName\s+['\"][^'\"]+['\"]", s):
-              raise SystemExit("Could not locate versionName in android/app/build.gradle")
-          s = re.sub(r"versionName\s+['\"][^'\"]+['\"]", 'versionName "1.0.' + str(vc) + '"', s, count=1)
-          signing = '''
+          gradle = Path("android/app/build.gradle")
+          source = gradle.read_text(encoding="utf-8")
+          version_code = int(os.environ["VERSION_CODE"])
+          if not re.search(r"\\bversionCode\\s+\\d+", source):
+              raise SystemExit("Could not find Android versionCode in app/build.gradle")
+          source = re.sub(r"\\bversionCode\\s+\\d+", f"versionCode {version_code}", source, count=1)
+          if re.search(r"\\bversionName\\s+['\\"][^'\\"]+['\\"]", source):
+              source = re.sub(r"\\bversionName\\s+['\\"][^'\\"]+['\\"]",
+                              f'versionName "1.0.{version_code}"', source, count=1)
+          signing_block = '''
           android {
               signingConfigs {
                   release {
-                      storeFile file("little-lab-release.keystore")
+                      storeFile file("release.jks")
                       storePassword System.getenv("KEYSTORE_PASSWORD")
                       keyAlias System.getenv("KEY_ALIAS")
                       keyPassword System.getenv("KEY_PASSWORD")
@@ -328,10 +346,10 @@ jobs:
               }
           }
           '''
-          if "signingConfigs" not in s:
-              s += "\n" + signing
-          p.write_text(s, encoding="utf-8")
-          print(f"Release signing configured; versionCode={vc}")
+          if "signingConfigs" not in source:
+              source += "\\n" + signing_block
+          gradle.write_text(source, encoding="utf-8")
+          print(f"Release signing configured; versionCode={version_code}")
           PY
 
       - name: Build Debug APK
