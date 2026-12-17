@@ -329,7 +329,7 @@ jobs:
           }
           '''
           if "signingConfigs" not in s:
-              s += "\\n" + signing
+              s += "\n" + signing
           p.write_text(s, encoding="utf-8")
           print(f"Release signing configured; versionCode={vc}")
           PY
