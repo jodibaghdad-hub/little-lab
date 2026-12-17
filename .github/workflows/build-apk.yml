@@ -66,6 +66,15 @@ jobs:
           import android.speech.tts.TextToSpeech;
           import android.speech.tts.Voice;
           import android.webkit.JavascriptInterface;
+          import android.app.DownloadManager;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.IntentFilter;
+          import android.net.Uri;
+          import android.os.Environment;
+          import android.database.Cursor;
+          import android.widget.Toast;
           import java.util.Locale;
           import java.util.Set;
 
@@ -77,10 +86,34 @@ jobs:
               private volatile boolean ttsReady = false;
               private volatile String pendingText = null;
               private TTSBridge ttsBridge;
+              private long updateDownloadId = -1L;
+              private final BroadcastReceiver updateDownloadReceiver = new BroadcastReceiver() {
+                  @Override public void onReceive(Context context, Intent intent) {
+                      if (DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(intent.getAction())) {
+                          long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+                          if (id != updateDownloadId) return;
+                          DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                          if (manager == null) return;
+                          Uri apkUri = manager.getUriForDownloadedFile(id);
+                          if (apkUri == null) {
+                              Toast.makeText(MainActivity.this, "تعذر تنزيل التحديث. حاول مرة أخرى.", Toast.LENGTH_LONG).show();
+                              return;
+                          }
+                          Intent install = new Intent(Intent.ACTION_VIEW);
+                          install.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                          install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                          try { startActivity(install); }
+                          catch (Exception error) {
+                              Toast.makeText(MainActivity.this, "تعذر فتح مثبت التحديث. افتح التنزيلات وثبّت الملف.", Toast.LENGTH_LONG).show();
+                          }
+                      }
+                  }
+              };
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  registerReceiver(updateDownloadReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
                   ttsBridge = new TTSBridge();
                   if (bridge != null && bridge.getWebView() != null) {
                       bridge.getWebView().addJavascriptInterface(ttsBridge, "AndroidTTS");
@@ -138,7 +171,40 @@ jobs:
                   textToSpeech.speak(text.trim(), TextToSpeech.QUEUE_FLUSH, null, "littlelab-" + System.nanoTime());
               }
 
+              @Override
+              public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+                  if (requestCode == 7401 && grantResults.length > 0 &&
+                      grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED &&
+                      com.google.firebase.FirebaseApp.getApps(this).size() > 0) {
+                      com.google.firebase.messaging.FirebaseMessaging.getInstance()
+                          .subscribeToTopic("little_lab_updates");
+                  }
+              }
+
               public class TTSBridge {
+                  @JavascriptInterface
+                  public void openUpdate(String url) {
+                      mainHandler.post(() -> {
+                          try {
+                              DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                              if (manager == null) throw new IllegalStateException("Download service unavailable");
+                              DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+                              request.setTitle("تحديث مختبر الصغار");
+                              request.setDescription("جارٍ تنزيل التحديث الجديد...");
+                              request.setMimeType("application/vnd.android.package-archive");
+                              request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                              request.setAllowedOverMetered(true);
+                              request.setAllowedOverRoaming(false);
+                              request.setDestinationInExternalFilesDir(MainActivity.this, Environment.DIRECTORY_DOWNLOADS, "little-lab-update.apk");
+                              updateDownloadId = manager.enqueue(request);
+                              Toast.makeText(MainActivity.this, "بدأ تنزيل تحديث مختبر الصغار", Toast.LENGTH_LONG).show();
+                          } catch (Exception error) {
+                              Toast.makeText(MainActivity.this, "تعذر بدء التنزيل. تحقق من الاتصال بالإنترنت.", Toast.LENGTH_LONG).show();
+                          }
+                      });
+                  }
+
                   @JavascriptInterface
                   public void speak(String text) {
                       if (text == null || text.trim().isEmpty()) return;
@@ -159,6 +225,7 @@ jobs:
 
               @Override
               public void onDestroy() {
+                  try { unregisterReceiver(updateDownloadReceiver); } catch (Exception ignored) { }
                   if (textToSpeech != null) {
                       textToSpeech.stop();
                       textToSpeech.shutdown();
@@ -215,6 +282,8 @@ jobs:
           app.write_text(source, encoding="utf-8")
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           xml = manifest.read_text(encoding="utf-8")
+          if 'android.permission.REQUEST_INSTALL_PACKAGES' not in xml:
+              xml = xml.replace("<application", '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application', 1)
           if 'android.permission.POST_NOTIFICATIONS' not in xml:
               xml = xml.replace("<manifest", '<manifest\n    xmlns:tools="http://schemas.android.com/tools"', 1)
               xml = xml.replace("<application", '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application', 1)
@@ -545,3 +614,37 @@ jobs:
           draft: false
           fail_on_unmatched_files: true
           overwrite_files: true
+
+      - name: Notify Little Lab users about the published update
+        if: success() && env.FIREBASE_SERVICE_ACCOUNT_JSON != ''
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet google-auth requests
+          python - <<'PY'
+          import json, os, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          info = json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT_JSON"])
+          credentials = service_account.Credentials.from_service_account_info(
+              info, scopes=["https://www.googleapis.com/auth/firebase.messaging"])
+          credentials.refresh(Request())
+          code = os.environ["VERSION_CODE"]
+          payload = {"message": {
+              "topic": "little_lab_updates",
+              "notification": {
+                  "title": "تحديث جديد لمختبر الصغار 🎉",
+                  "body": "الإصدار " + code + " جاهز. اضغط لفتح التطبيق وتحميل التحديث."
+              },
+              "data": {"type": "app_update", "versionCode": code}
+          }}
+          response = requests.post(
+              f"https://fcm.googleapis.com/v1/projects/{info['project_id']}/messages:send",
+              headers={"Authorization": f"Bearer {credentials.token}",
+                       "Content-Type": "application/json"},
+              json=payload, timeout=30)
+          response.raise_for_status()
+          print("Update notification sent to little_lab_updates.")
+          PY
