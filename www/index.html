@@ -63,6 +63,21 @@ svg:not(.island-3d),svg:not(.island-3d) *, .game-card::before,.game-card::after,
 @media(max-width:390px){.logo{width:40px;height:40px;border-radius:14px}.brand{gap:7px}.brand h1{font-size:16px}.brand small{font-size:9px}.top-actions{gap:4px}.energy,.icon-btn{height:38px}.icon-btn{width:37px}.sound-toggle{width:36px;height:36px}.city-scene{height:205px}}
 
 /* Lumi Invention Workshop — isolated styles */
+.workshop-switch{position:absolute;left:60px;bottom:17px;z-index:4;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#fff,#b9c9f2);color:#5e6d9a;font-size:24px;box-shadow:inset 0 3px 5px #fff,0 5px 0 #8999c4;cursor:pointer}
+.workshop-output{position:absolute;left:50%;top:-48px;transform:translateX(-50%) translateZ(35px);font-size:42px;filter:drop-shadow(0 7px 5px #354c7b44);opacity:.2;transition:opacity .3s}
+.workshop-running .workshop-output{opacity:1;animation:workOutput 1.1s ease-in-out infinite}
+.workshop-running[data-workshop-kind="fan"] .workshop-output{animation:workSpin .55s linear infinite}
+.workshop-running[data-workshop-kind="water"] .workshop-output{animation:workWater .8s ease-in-out infinite}
+.workshop-running[data-workshop-kind="vehicle"] .workshop-output{animation:workDrive 1.2s ease-in-out infinite}
+.workshop-running[data-workshop-kind="space"] .workshop-output{animation:workOrbit 1.5s ease-in-out infinite}
+@keyframes workOutput{50%{transform:translateX(-50%) translateY(-15px) scale(1.2);filter:drop-shadow(0 0 13px #fff4a5)}}
+@keyframes workSpin{to{transform:translateX(-50%) rotate(360deg)}}
+@keyframes workWater{50%{transform:translateX(-50%) translateY(-12px) scale(1.15)}}
+@keyframes workDrive{50%{transform:translateX(calc(-50% + 22px)) rotate(8deg)}}
+@keyframes workOrbit{50%{transform:translateX(-50%) rotateY(55deg) rotateZ(18deg) scale(1.18)}}
+.workshop-running .workshop-bench{animation:benchPulse .65s ease-in-out infinite alternate}
+@keyframes benchPulse{to{filter:brightness(1.12);transform:rotateX(4deg) translateY(-3px)}}
+
 .workshop-shell{background:radial-gradient(circle at 50% 0,#f5fbff 0,#e8edff 54%,#e9e5ff 100%);border:1px solid #fff;border-radius:26px;padding:14px;box-shadow:inset 0 2px 8px #fff,0 14px 30px #52648c22}
 .workshop-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .workshop-title{font-weight:1000;font-size:19px}.workshop-sub{font-size:11px;color:#73809e}
@@ -143,8 +158,8 @@ svg:not(.island-3d),svg:not(.island-3d) *, .game-card::before,.game-card::after,
   <div class="workshop-progress"><i id="workshopProgressFill" style="width:0%"></i></div>
   <div class="workshop-scene" id="workshopScene">
    <button class="workshop-cloud c1" data-workshop-side="cloud" aria-label="المس الغيمة">☁️</button><button class="workshop-cloud c2" data-workshop-side="star" aria-label="المس النجمة">✨</button>
-   <button class="workshop-lamp" data-workshop-side="lamp" aria-label="مصباح الورشة">💡</button><button class="workshop-gears" data-workshop-side="gear" aria-label="التروس">⚙️</button>
-   <div class="workshop-bench"><div class="workshop-build" id="workshopBuild" aria-label="مكان تركيب الاختراع"></div></div>
+   <button class="workshop-lamp" data-workshop-side="lamp" aria-label="مصباح الورشة">💡</button><button class="workshop-gears" data-workshop-side="gear" aria-label="التروس">⚙️</button><button class="workshop-switch" data-workshop-side="switch" aria-label="مفتاح الطاقة">⏻</button>
+   <div class="workshop-bench"><div class="workshop-build" id="workshopBuild" aria-label="مكان تركيب الاختراع"></div><div class="workshop-output" id="workshopOutput" aria-label="مخرج الاختراع">✨</div></div>
    <button class="workshop-lumi" data-workshop-side="lumi" aria-label="لومي">🤖</button>
   </div>
   <div class="workshop-hint" id="workshopHint">المس القطعة ثم المس مكانها، أو اسحبها إلى الفتحة المناسبة.</div>
@@ -384,7 +399,7 @@ function workshopSave(){try{localStorage.setItem(workshopKey,JSON.stringify(work
 function workshopUnlocked(){return Math.min(24,workshopState.stars.length+1)}
 function workshopHint(t){const el=$('#workshopHint');if(el)el.textContent=t}
 function workshopRender(){try{const level=workshopLevels[workshopState.current-1];if(!level)return;workshopSelected=-1;workshopSlots=Array(level.parts.length).fill(null);workshopRunning=false;
- const title=$('#workshopStageTitle'),meta=$('#workshopStageMeta'),stars=$('#workshopStars'),bar=$('#workshopStageBar'),chapters=$$('#workshopChapters .workshop-chapter'),fill=$('#workshopProgressFill'),build=$('#workshopBuild'),pieces=$('#workshopPieces'),success=$('#workshopSuccess'),run=$('#workshopRun');
+ const output=$('#workshopOutput');if(output)output.textContent=level.icon;const title=$('#workshopStageTitle'),meta=$('#workshopStageMeta'),stars=$('#workshopStars'),bar=$('#workshopStageBar'),chapters=$$('#workshopChapters .workshop-chapter'),fill=$('#workshopProgressFill'),build=$('#workshopBuild'),pieces=$('#workshopPieces'),success=$('#workshopSuccess'),run=$('#workshopRun');
  if(title)title.textContent=level.icon+' '+level.title;if(meta)meta.textContent='الفصل '+(level.chapter+1)+' · المرحلة '+level.id+' من 24';if(stars)stars.textContent='⭐ '+workshopState.stars.length+' / 24';
  if(bar){bar.replaceChildren();workshopLevels.forEach(l=>{const b=document.createElement('button');b.className='workshop-stage'+(l.id<=workshopUnlocked()?' open':'')+(l.id===level.id?' current':'');b.textContent=l.id;b.disabled=l.id>workshopUnlocked();b.setAttribute('aria-label','المرحلة '+l.id);b.addEventListener('click',()=>workshopSelectLevel(l.id));bar.append(b)})}
  chapters.forEach((c,i)=>c.classList.toggle('active',i===level.chapter));if(fill)fill.style.width=(workshopState.stars.length/24*100)+'%';
@@ -396,9 +411,9 @@ function workshopRender(){try{const level=workshopLevels[workshopState.current-1
 }
 function workshopSelectLevel(id){if(id>workshopUnlocked())return;workshopState.current=id;workshopSave();workshopRender()}
 function workshopPlace(piece,slot){const level=workshopLevels[workshopState.current-1];if(!level||workshopSlots[slot]!==null||workshopSlots.includes(piece))return;workshopSlots[slot]=piece;const target=$('[data-workshop-slot="'+slot+'"]'),part=$('[data-workshop-piece="'+piece+'"]');if(target){target.textContent=level.parts[piece];target.classList.add('filled');target.classList.remove('target')}if(part){part.classList.add('used');part.classList.remove('selected')}workshopSelected=-1;const complete=workshopSlots.every(x=>x!==null),run=$('#workshopRun');if(run)run.disabled=!complete;workshopHint(complete?'رائع! اكتمل التركيب. اضغط تشغيل الاختراع!':'قطعة رائعة! أكمل بقية أجزاء الاختراع.');try{beep(true)}catch(e){}}
-function workshopSide(el){if(!el)return;el.classList.remove('workshop-side-tap');void el.offsetWidth;el.classList.add('workshop-side-tap');const messages={lumi:'بيب بيب! لومي جاهز لمساعدتك يا مخترع!',lamp:'أضاء مصباح الورشة! فكرة جديدة تلمع!',gear:'التروس تدور بنشاط! ⚙️',cloud:'الغيمة ترسل لك نسمة لطيفة!',star:'نجمة مضيئة تشجعك على الاختراع!'};workshopHint(messages[el.dataset.workshopSide]||'يا لها من لمسة لطيفة!');if(state.narrationEnabled!==false)speakText(messages[el.dataset.workshopSide]||'أحسنت يا مخترع!');}
-function workshopWin(){if(workshopRunning)return;const level=workshopLevels[workshopState.current-1];if(!level||!workshopSlots.every(x=>x!==null))return;workshopRunning=true;const scene=$('#workshopScene'),success=$('#workshopSuccess');if(scene){scene.classList.add('workshop-running');scene.animate([{filter:'brightness(1)'},{filter:'brightness(1.22) saturate(1.25)'},{filter:'brightness(1)'}],{duration:1300,iterations:2})}
- const run=$('#workshopRun');if(run)run.disabled=true;workshopHint('يعمل الاختراع الآن... يا له من إنجاز رائع!');setTimeout(()=>{try{if(scene)scene.classList.remove('workshop-running');const firstWin=!workshopState.stars.includes(level.id);if(firstWin){workshopState.stars.push(level.id);workshopState.stars.sort((a,b)=>a-b);state.energy=Math.max(0,Math.floor(Number(state.energy)||0))+1;state.correct=Math.max(0,Math.floor(Number(state.correct)||0))+1;state.rounds=Math.max(0,Math.floor(Number(state.rounds)||0))+1;save();try{update()}catch(err){console.error('workshop city update:',err)}workshopSave()}
+function workshopSide(el){if(!el)return;el.classList.remove('workshop-side-tap');void el.offsetWidth;el.classList.add('workshop-side-tap');const messages={lumi:'بيب بيب! لومي جاهز لمساعدتك يا مخترع!',lamp:'أضاء مصباح الورشة! فكرة جديدة تلمع!',gear:'التروس تدور بنشاط! ⚙️',cloud:'الغيمة ترسل لك نسمة لطيفة!',star:'نجمة مضيئة تشجعك على الاختراع!',switch:'تم تشغيل مفتاح الطاقة! ⚡'};workshopHint(messages[el.dataset.workshopSide]||'يا لها من لمسة لطيفة!');if(state.narrationEnabled!==false)speakText(messages[el.dataset.workshopSide]||'أحسنت يا مخترع!');}
+function workshopWin(){if(workshopRunning)return;const level=workshopLevels[workshopState.current-1];if(!level||!workshopSlots.every(x=>x!==null))return;workshopRunning=true;const scene=$('#workshopScene'),success=$('#workshopSuccess');if(scene){const kind=level.id<=6?'fan':level.id<=12?'water':level.id<=18?'vehicle':'space';scene.dataset.workshopKind=kind;scene.classList.add('workshop-running');scene.animate([{filter:'brightness(1)'},{filter:'brightness(1.22) saturate(1.25)'},{filter:'brightness(1)'}],{duration:1300,iterations:2})}
+ const run=$('#workshopRun');if(run)run.disabled=true;workshopHint('يعمل الاختراع الآن... يا له من إنجاز رائع!');setTimeout(()=>{try{if(scene){scene.classList.remove('workshop-running');delete scene.dataset.workshopKind}const firstWin=!workshopState.stars.includes(level.id);if(firstWin){workshopState.stars.push(level.id);workshopState.stars.sort((a,b)=>a-b);state.energy=Math.max(0,Math.floor(Number(state.energy)||0))+1;state.correct=Math.max(0,Math.floor(Number(state.correct)||0))+1;state.rounds=Math.max(0,Math.floor(Number(state.rounds)||0))+1;save();try{update()}catch(err){console.error('workshop city update:',err)}workshopSave()}
  if(success){success.textContent='🏆 أحسنت! شغّلت '+level.title+' وحصلت على ⭐';success.classList.add('show')}
  workshopHint(firstWin?'أُضيفت نجمة وطاقة إلى عالمك!':'هذا الاختراع مكتمل من قبل. جرّب مرحلة جديدة!');if(state.narrationEnabled!==false)speakText('أحسنت يا مخترع! لقد شغّلت '+level.title+'. حصلت على نجمة جديدة.');const next=$('#workshopRun');if(next){next.textContent=level.id<24?'المرحلة التالية ←':'أكملت الورشة!';next.disabled=false;next.dataset.workshopNext='true';}
  const count=$('#workshopStars');if(count)count.textContent='⭐ '+workshopState.stars.length+' / 24';
@@ -411,7 +426,7 @@ function safeRun(fn){try{fn()}catch(err){console.error('Little Lab interaction e
 document.addEventListener('click',e=>safeRun(()=>{
  const t=e.target,match=s=>t.closest&&t.closest(s);
  let w=match('[data-workshop-side]');if(w){workshopSide(w);return}
- w=match('[data-workshop-piece]');if(w){const n=Number(w.dataset.workshopPiece);if(workshopSelected===n){workshopSelected=-1;w.classList.remove('selected')}else{$('.workshop-piece').forEach(p=>p.classList.remove('selected'));workshopSelected=n;w.classList.add('selected');const slot=workshopSlots.findIndex(x=>x===null);if(slot>=0)workshopHint('اختر مكان القطعة في منصة التركيب.')}return}
+ w=match('[data-workshop-piece]');if(w){if(Date.now()<workshopSuppressClickUntil||w.classList.contains('used'))return;const n=Number(w.dataset.workshopPiece);if(workshopSelected===n){workshopSelected=-1;w.classList.remove('selected')}else{$('.workshop-piece').forEach(p=>p.classList.remove('selected'));workshopSelected=n;w.classList.add('selected');const slot=workshopSlots.findIndex(x=>x===null);if(slot>=0)workshopHint('اختر مكان القطعة في منصة التركيب.')}return}
  w=match('[data-workshop-slot]');if(w){if(Date.now()<workshopSuppressClickUntil)return;const slot=Number(w.dataset.workshopSlot);if(workshopSelected>=0)workshopPlace(workshopSelected,slot);else if(workshopSlots[slot]!==null){const piece=workshopSlots[slot],level=workshopLevels[workshopState.current-1];workshopSlots[slot]=null;w.textContent='＋';w.classList.remove('filled');const p=$('[data-workshop-piece="'+piece+'"]');if(p)p.classList.remove('used');const run=$('#workshopRun');if(run){run.disabled=true;run.textContent='▶ تشغيل الاختراع';delete run.dataset.workshopNext}workshopHint('أعد ترتيب القطعة كما تحب.')}return}
  if(match('#workshopAllGames')){workshopOpenAllGames();return}
  if(match('#workshopReset')){workshopReset();return}
