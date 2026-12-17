@@ -719,7 +719,7 @@ function settings(){state.dailyLimit=Math.max(5,Math.min(180,Number($('#dailyLim
 function updateNarrationControls(){const enabled=state.narrationEnabled!==false;const gameButton=$('#narrationGameToggle');if(gameButton){gameButton.textContent=enabled?'🔊 الراوي مفعّل':'🔇 الراوي متوقف';gameButton.setAttribute('aria-pressed',enabled?'true':'false');gameButton.classList.toggle('narration-off',!enabled)}const parentToggle=$('#narrationToggle');if(parentToggle)parentToggle.checked=enabled}
 function setNarrationEnabled(enabled,notify=true){state.narrationEnabled=!!enabled;if(!state.narrationEnabled)stopNarration();save();updateNarrationControls();if(notify)toast(state.narrationEnabled?'تم تشغيل الصوت الناطق.':'تم إيقاف الصوت الناطق.')}
 function openCityName(){const input=$('#cityNameInput');if(input)input.value=String(state.cityName||'مدينتي');open('cityNameModal');if(input){setTimeout(function(){input.focus();input.scrollIntoView({block:'center'})},180)}}
-function saveCityName(){const input=$('#cityNameInput'),value=String(input&&input.value||'').trim().replace(/\\s+/g,' ').slice(0,24);if(!value){toast('اكتب اسماً لمدينتك أولاً.');if(input)input.focus();return}state.cityName=value;save();update();close('cityNameModal');if(state.narrationEnabled!==false)speakText('أحسنت! أصبحت مدينتك باسم '+value+'.');toast('تم حفظ اسم مدينتك!')}
+function saveCityName(){const input=$('#cityNameInput'),value=String(input&&input.value||'').trim().replace(/\s+/g,' ').slice(0,24);if(!value){toast('اكتب اسماً لمدينتك أولاً.');if(input)input.focus();return}state.cityName=value;save();update();close('cityNameModal');if(state.narrationEnabled!==false)speakText('أحسنت! أصبحت مدينتك باسم '+value+'.');toast('تم حفظ اسم مدينتك!')}
 const cityDistricts=[{name:'الحي السكني والحديقة',icon:'🌱',items:[['🌳','شجرة الصداقة'],['🏠','البيت السعيد'],['🌷','زهرة الربيع'],['🪴','حديقة النباتات'],['🛝','ساحة اللعب'],['🦋','فراشة الألوان'],['⛲','نافورة الأمل']]},{name:'حي العلوم والابتكار',icon:'🔬',items:[['🔭','مرصد النجوم'],['🧪','مختبر التجارب'],['🤖','ورشة الروبوت'],['🛰️','محطة الأقمار'],['💡','بيت الأفكار'],['⚙️','مصنع الاختراعات'],['🚀','منصة الإطلاق']]},{name:'حي البحيرة والمرح',icon:'🌊',items:[['🌉','الجسر اللامع'],['🛶','قارب البحيرة'],['🐟','أسماك الألوان'],['🛟','شاطئ الأمان'],['🎡','عجلة المرح'],['🏖️','شاطئ الأصدقاء'],['🐬','دلفين مرح']]},{name:'حي النجوم والفضاء',icon:'🌌',items:[['🌙','مرصد القمر'],['⭐','ساحة النجوم'],['🪐','كوكب الأحلام'],['☄️','ممر المذنبات'],['👩‍🚀','مركز الرواد'],['🌠','نافورة الشهب'],['🏰','قصر المجرة']]}];
 function cityUnlockedCount(){return Math.max(0,Math.min(28,Math.floor(Number(state.energy)||0)))}
 function renderCityWorld(){
@@ -956,7 +956,7 @@ function workshopHandleClick(e){
  const b=t.closest('#workshopRun');if(b){if(b.dataset.workshopNext==='true'){delete b.dataset.workshopNext;if(workshopState.current<30)workshopSelectLevel(Math.min(30,workshopUnlocked()));else workshopHint('مبروك! أكملت المراحل الثلاثين.')}else workshopWin();return true}
  return false;
 }
-function safeRun(fn){try{fn()}catch(err){const message=err?.message||String(err),stack=err?.stack||'';console.error('[Little Lab runtime error]',message,stack,err);const match=stack.match(/(?:index\\.html|<anonymous>):(\\d+):(\\d+)/);toast('خطأ برمجي: '+message+(match?' · السطر '+match[1]:''));}}
+function safeRun(fn){try{fn()}catch(err){const message=err?.message||String(err),stack=err?.stack||'';console.error('[Little Lab runtime error]',message,stack,err);const match=stack.match(/(?:index\\.html|<anonymous>):(\d+):(\d+)/);toast('خطأ برمجي: '+message+(match?' · السطر '+match[1]:''));}}
 
 /* LEGO LUMI — isolated 3D picture puzzle engine */
 (()=>{
@@ -1107,8 +1107,12 @@ initSection('ألعابي - مسار لومي الذكي',()=>{if($('#myGamesScr
     later.addEventListener('click',()=>overlay.remove());
     card.append(title,message,primary,later);overlay.append(card);document.body.append(overlay);
   }
+  let lastCheck=0;
+  let checking=false;
   async function check(){
-    if(!window.AndroidTTS) return;
+    if(!window.AndroidTTS || checking || Date.now()-lastCheck<10000) return;
+    checking=true;
+    lastCheck=Date.now();
     try{
       const response=await fetch(RELEASE_API,{cache:'no-store',headers:{'Accept':'application/vnd.github+json'}});
       if(!response.ok)return;
@@ -1116,14 +1120,17 @@ initSection('ألعابي - مسار لومي الذكي',()=>{if($('#myGamesScr
       const asset=Array.isArray(release.assets)?release.assets.find(a=>a.name==='app-release.apk'):null;
       if(!asset)return;
       const tag=String(release.tag_name||'');
-      const match=tag.match(/(?:v)?(\\d+)/);
-      const remote=Number(release.name?.match(/(\\d+)/)?.[1]||release.body?.match(/versionCode[:= ]+(\\d+)/i)?.[1]||0);
-      const code=Number(release.body?.match(/versionCode:\\s*(\\d+)/i)?.[1]||remote||0);
+      const match=tag.match(/(?:v)?(\d+)/);
+      const remote=Number(release.name?.match(/(\d+)/)?.[1]||release.body?.match(/versionCode[:= ]+(\d+)/i)?.[1]||0);
+      const code=Number(release.body?.match(/versionCode:\s*(\d+)/i)?.[1]||remote||0);
       if(code>BUILD_CODE){updateData={release,asset};showUpdate(release,asset)}
     }catch(e){console.info('[Little Lab updater] check unavailable',e)}
+    finally{checking=false}
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(check,3500),{once:true});
-  else setTimeout(check,3500);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(check,1500),{once:true});
+  else setTimeout(check,1500);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+  window.addEventListener('focus',check);
 })();
 
 </script>
