@@ -118,19 +118,19 @@ function formatSpeechForChild(rawText){
  let value=String(rawText==null?'':rawText);
  try{
   value=value.normalize('NFC');
-  value=value.replace(/[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{FE0F}]/gu,' ');
+  value=value.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,' ');
   value=value.replace(/[★☆⭐✨➡⬅⬆⬇➜➤→←↑↓✓✔✕✖❤♥♡◆◇■□●○▪▫•]+/gu,' ');
-  value=value.replace(/[<>{}\\[\\]\\\\|\x60~^=_#@$%&*]+/g,' ');
-  value=value.replace(/https?:\\/\\/\\S+|www\\.\\S+/gi,' ');
-  value=value.replace(/[\\t\\r\\n]+/g,' ').replace(/\\s+/g,' ').trim();
- }catch(e){value=value.replace(/[^\\p{L}\\p{M}\\p{N}،؛؟.!؟\\s-]/gu,' ').replace(/\\s+/g,' ').trim()}
+  value=value.replace(/[<>{}\[\]\\|\x60~^=_#@$%&*]+/g,' ');
+  value=value.replace(/https?:\/\/\S+|www\.\S+/gi,' ');
+  value=value.replace(/[\t\r\n]+/g,' ').replace(/\s+/g,' ').trim();
+ }catch(e){value=value.replace(/[^\p{L}\p{M}\p{N}،؛؟.!؟\s-]/gu,' ').replace(/\s+/g,' ').trim()}
  if(!value)return '';
  const letters={'ا':'الألف','أ':'الألف','إ':'الألف','آ':'الألف','ب':'الباء','ت':'التاء','ث':'الثاء','ج':'الجيم','ح':'الحاء','خ':'الخاء','د':'الدال','ذ':'الذال','ر':'الراء','ز':'الزاي','س':'السين','ش':'الشين','ص':'الصاد','ض':'الضاد','ط':'الطاء','ظ':'الظاء','ع':'العين','غ':'الغين','ف':'الفاء','ق':'القاف','ك':'الكاف','ل':'اللام','م':'الميم','ن':'النون','ه':'الهاء','و':'الواو','ي':'الياء','ى':'الألف المقصورة'};
  const digits={'0':'صفر','1':'واحد','2':'اثنان','3':'ثلاثة','4':'أربعة','5':'خمسة','6':'ستة','7':'سبعة','8':'ثمانية','9':'تسعة','10':'عشرة','٠':'صفر','١':'واحد','٢':'اثنان','٣':'ثلاثة','٤':'أربعة','٥':'خمسة','٦':'ستة','٧':'سبعة','٨':'ثمانية','٩':'تسعة'};
  const token=value.replace(/[ًٌٍَُِّْـ]/g,'').trim();
  if(Array.from(token).length===1&&letters[token])return 'حرف '+letters[token]+'.';
  if(digits[token])return 'الرقم '+digits[token]+'.';
- value=value.replace(/\\s*([،؛.!؟])\\s*/g,'$1 ').replace(/\\s+/g,' ').trim();
+ value=value.replace(/\s*([،؛.!؟])\s*/g,'$1 ').replace(/\s+/g,' ').trim();
  const words=value.split(' '),parts=[];
  for(let i=0;i<words.length;i+=9)parts.push(words.slice(i,i+9).join(' '));
  value=parts.join('، ');
