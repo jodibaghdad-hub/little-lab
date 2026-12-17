@@ -235,7 +235,7 @@ const defaults={energy:0,correct:0,rounds:0,dailyLimit:30,sound:true,narrationEn
 let state=load(),activeGame='',round=0,score=0,task=null,answered=false,parentAnswer=0,startedAt=0,audio=null,robotRound=null,currentScene=null;
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');const loaded=x&&typeof x==='object'?{...defaults,...x}:{...defaults};['energy','correct','rounds','minutes'].forEach(key=>loaded[key]=Math.max(0,Math.floor(Number(loaded[key])||0)));loaded.dailyLimit=Math.max(5,Math.min(180,Math.floor(Number(loaded.dailyLimit)||30)));loaded.narrationEnabled=typeof loaded.narrationEnabled==='boolean'?loaded.narrationEnabled:true;loaded.cityName=String(loaded.cityName||'').trim()||'مدينتي';return loaded}catch(err){console.error('Little Lab load:',err);return {...defaults}}}
 function save(){try{['energy','correct','rounds','minutes'].forEach(key=>state[key]=Math.max(0,Math.floor(Number(state[key])||0)));localStorage.setItem(KEY,JSON.stringify(state))}catch(err){console.error('Little Lab save:',err);toast('تعذر حفظ التقدم على هذا الجهاز.')}}
-function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1900)}
+function toast(s){const t=$('#toast');if(!t){console.warn('Little Lab toast container is missing:',s);return}t.textContent=String(s??'');t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>{if(t.isConnected)t.classList.remove('show')},1900)}
 let lumiConsecutiveMistakes=0,lumiFactIndex=0,lumiJokeIndex=0;
 const lumiFacts=['🐙 للأخطبوط ثلاثة قلوب!','🦒 لسان الزرافة طويل ويساعدها على أكل أوراق الأشجار.','🐝 النحلة ترقص لتخبر صديقاتها عن مكان الطعام.','🌙 القمر يعكس ضوء الشمس.','🐧 بعض طيور البطريق تتبادل رعاية صغارها.','🌱 النباتات تحتاج إلى الماء والضوء لتنمو.'];
 const lumiJokes=['🐌 لماذا لا يستعجل الحلزون؟ لأنه يحمل بيته معه!','🐘 ماذا قالت الفيلة للمرآة؟ أراكِ كبيرة اليوم!','🍌 لماذا ذهب الموز إلى الطبيب؟ لأنه لم يكن على قشرته!','ما الشيء الذي له أسنان ولا يعض؟ المشط!','ما الشيء الذي يكبر كلما أخذنا منه؟ الحفرة!'];
@@ -445,11 +445,11 @@ function workshopOpenAllGames(){if(typeof open==='function')open('workshopGamesM
 function workshopStartOther(type){if(typeof close==='function')close('workshopGamesModal');if(typeof showScreen==='function')showScreen('homeScreen');if(typeof start==='function')start(type)}
 function workshopHandleClick(e){const t=e?.target;if(!t?.closest)return false;let el=t.closest('[data-workshop-side]');if(el){workshopSide(el);return true}el=t.closest('[data-workshop-piece]');if(el){if(Date.now()<workshopSuppressClickUntil||el.classList.contains('used'))return true;const slot=workshopSlots.findIndex(x=>x===null);if(slot>=0)workshopPlace(Number(el.dataset.workshopPiece),slot);else workshopHint('الخانات ممتلئة. المس قطعة داخل اللوحة لإعادتها.');return true}el=t.closest('[data-workshop-slot]');if(el){const n=Number(el.dataset.workshopSlot);if(workshopSlots[n]!==null)workshopRemove(n);return true}if(t.closest('#workshopAllGames')){workshopOpenAllGames();return true}if(t.closest('#workshopReset')){workshopReset();return true}el=t.closest('#workshopRun');if(el){if(el.dataset.workshopNext==='true'){delete el.dataset.workshopNext;if(workshopState.current<24)workshopSelectLevel(Math.min(24,workshopUnlocked()));else workshopHint('أكملت ورشة الاختراعات كلها!')}else workshopWin();return true}el=t.closest('[data-workshop-chapter]');if(el){const n=Number(el.dataset.workshopChapter);workshopSelectLevel(Math.max(1,n*6+1));return true}return false}
 
-function safeRun(fn){try{fn()}catch(err){console.error('Little Lab interaction error:',err);toast('حدث خطأ بسيط، حاول مرة أخرى.');}}
+function safeRun(fn){try{fn()}catch(err){const message=err?.message||String(err),stack=err?.stack||'';console.error('[Little Lab runtime error]',message,stack,err);const match=stack.match(/(?:index\\.html|<anonymous>):(\\d+):(\\d+)/);toast('خطأ برمجي: '+message+(match?' · السطر '+match[1]:''));}}
 document.addEventListener('click',e=>safeRun(()=>{
  const t=e.target,match=s=>t.closest&&t.closest(s);
  if(workshopHandleClick(e))return;
- w=match('[data-workshop-game]');if(w){workshopStartOther(w.dataset.workshopGame);return}
+  let w=match('[data-workshop-game]');if(w){workshopStartOther(w.dataset.workshopGame);return}
  let el=match('.game-card');if(el){start(el.dataset.game);return}
  el=match('[data-shadow-choice],[data-mix],[data-growth]');if(el){handleSpecialTap(el);return}
  if(match('#openRewardChest')){openRewardBox();return}
@@ -500,7 +500,11 @@ window.addEventListener('popstate',()=>safeRun(()=>{
  try{history.pushState({littleLab:true,view:'root'},'')}catch(err){console.error('back navigation:',err)}
 }));
 try{history.replaceState({littleLab:true,view:'root'},'')}catch(e){}
-if($('#soundBtn'))$('#soundBtn').textContent=state.sound?'🔊':'🔇';updateNarrationControls();renderRewards();update();if($('#myGamesScreen'))workshopRender();
+function initSection(name,fn){try{fn();console.info('[Little Lab] initialized:',name)}catch(err){console.error('[Little Lab initialization error]',name,err?.message||err,err?.stack||'');toast('تعذر تهيئة قسم '+name+': '+(err?.message||String(err)))}}
+initSection('الشريط العلوي',()=>{const sound=$('#soundBtn');if(sound)sound.textContent=state.sound?'🔊':'🔇';updateNarrationControls()});
+initSection('المكافآت',()=>renderRewards());
+initSection('الرئيسية وعالمي',()=>update());
+initSection('ألعابي - ورشة لومي',()=>{if($('#myGamesScreen'))workshopRender()});
 })();
 </script>
 </body>
