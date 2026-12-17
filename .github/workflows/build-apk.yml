@@ -76,8 +76,8 @@ jobs:
                           return;
                       }
                       chooseArabicVoice();
-                      textToSpeech.setPitch(1.15f);
-                      textToSpeech.setSpeechRate(0.92f);
+                      textToSpeech.setPitch(1.08f);
+                      textToSpeech.setSpeechRate(0.86f);
                       ttsReady = true;
                       String queued = pendingText;
                       pendingText = null;
@@ -115,8 +115,8 @@ jobs:
               private void speakNow(String text) {
                   if (textToSpeech == null || !ttsReady || text == null || text.trim().isEmpty()) return;
                   textToSpeech.stop();
-                  textToSpeech.setPitch(1.15f);
-                  textToSpeech.setSpeechRate(0.92f);
+                  textToSpeech.setPitch(1.08f);
+                  textToSpeech.setSpeechRate(0.86f);
                   textToSpeech.speak(text.trim(), TextToSpeech.QUEUE_FLUSH, null, "littlelab-" + System.nanoTime());
               }
 
@@ -163,6 +163,45 @@ jobs:
                   1
               )
               manifest.write_text(source)
+          PY
+
+      - name: Apply child-friendly Arabic TextToSpeech settings
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          candidates = list(Path("android").rglob("MainActivity.java")) + list(Path("android").rglob("MainActivity.kt"))
+          if not candidates:
+              print("::warning::MainActivity.java/.kt was not found; keeping the build non-blocking.")
+              raise SystemExit(0)
+
+          updated = 0
+          for path in candidates:
+              source = path.read_text(encoding="utf-8")
+              original = source
+
+              # The existing bridge-install step creates TextToSpeech when needed.
+              # For an existing engine, normalize every speech-rate and pitch setting.
+              if re.search(r"\\bTextToSpeech\\b", source):
+                  if re.search(r"setSpeechRate\\s*\\(", source):
+                      source = re.sub(r"setSpeechRate\\s*\\([^)]*\\)", "setSpeechRate(0.86f)", source)
+                  if re.search(r"setPitch\\s*\\(", source):
+                      source = re.sub(r"setPitch\\s*\\([^)]*\\)", "setPitch(1.08f)", source)
+
+                  # If a TTS instance exists but its configuration calls are absent,
+                  # add them immediately after the Arabic language selection.
+                  if "setSpeechRate(0.86f)" not in source or "setPitch(1.08f)" not in source:
+                      language_line = re.search(r"^([ \\t]*).*?setLanguage\\s*\\([^;]*\\);", source, re.MULTILINE)
+                      if language_line:
+                          indent = language_line.group(1)
+                          additions = indent + "textToSpeech.setSpeechRate(0.86f);\\n" + indent + "textToSpeech.setPitch(1.08f);"
+                          source = source[:language_line.end()] + "\\n" + additions + source[language_line.end():]
+              if source != original:
+                  path.write_text(source, encoding="utf-8")
+                  updated += 1
+                  print(f"Updated {path}")
+          print(f"TextToSpeech settings applied to {updated} MainActivity file(s).")
           PY
 
       - name: Build Debug APK
