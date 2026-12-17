@@ -113,7 +113,12 @@ jobs:
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  registerReceiver(updateDownloadReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+                  IntentFilter downloadFilter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+                  if (android.os.Build.VERSION.SDK_INT >= 33) {
+                      registerReceiver(updateDownloadReceiver, downloadFilter, Context.RECEIVER_EXPORTED);
+                  } else {
+                      registerReceiver(updateDownloadReceiver, downloadFilter);
+                  }
                   ttsBridge = new TTSBridge();
                   if (bridge != null && bridge.getWebView() != null) {
                       bridge.getWebView().addJavascriptInterface(ttsBridge, "AndroidTTS");
@@ -616,12 +621,16 @@ jobs:
           overwrite_files: true
 
       - name: Notify Little Lab users about the published update
-        if: success() && env.FIREBASE_SERVICE_ACCOUNT_JSON != ''
+        if: success()
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
           VERSION_CODE: ${{ github.run_number }}
         run: |
           set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
+            echo "Firebase push skipped: FIREBASE_SERVICE_ACCOUNT_JSON secret is not configured."
+            exit 0
+          fi
           python -m pip install --quiet google-auth requests
           python - <<'PY'
           import json, os, requests
