@@ -465,7 +465,12 @@ function advanceStory(){try{if(!activeStory||!currentScene||currentScene.complet
 /* مسار لومي الذكي — 30 مرحلة مبنية على شبكة مسارات قابلة للحل */
 const workshopKey='oshi_lumi_smart_path_v1';
 const workshopTitles=['خطوتان إلى النجمة','المنعطف الأول','طريق الحديقة','مفترق صغير','جسر الغيوم','طريق النهر','انعطافان','ممر القمر','طريق الروبوت','نجمة الصباح','طريقان متقاطعان','ممر الصندوق','مفترق الأقواس','طريق المتاهة','جسران صغيران','ممر البلورات','صندوقان مقفلان','طريق البرج','مفترق النجوم','المتاهة الزرقاء','ممر الكواكب','طريق الحراس','صندوق الحظ','المسار المتعرج','مفترق المجرة','ممر الأبواب','طريق النجمة البعيدة','متاهة لومي','الممر الأخير','قائد المسارات'];
-const pathDirs=[{r:-1,c:0,name:'n',bit:1,op:4},{r:0,c:1,name:'e',bit:2,op:8},{r:1,c:0,name:'s',bit:4,op:1},{r:0,c:-1,name:'w',bit:8,op:2}];
+const pathDirs=[
+ {index:0,r:-1,c:0,name:'top',bit:1,op:4},
+ {index:1,r:0,c:1,name:'right',bit:2,op:8},
+ {index:2,r:1,c:0,name:'bottom',bit:4,op:1},
+ {index:3,r:0,c:-1,name:'left',bit:8,op:2}
+];
 let workshopState=workshopLoad(),workshopLevel=null,workshopTiles=[],workshopBusy=false,workshopTimers=[];
 function workshopLoad(){try{const v=JSON.parse(localStorage.getItem(workshopKey)||'null')||{},raw=Array.isArray(v.completedLevels)?v.completedLevels:(Array.isArray(v.stars)?v.stars:[]),completedLevels=[...new Set(raw.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=30))].sort((a,b)=>a-b);return{current:Math.max(1,Math.min(30,Number(v.current)||1)),completedLevels}}catch(e){return{current:1,completedLevels:[]}}}
 function workshopSave(){try{localStorage.setItem(workshopKey,JSON.stringify(workshopState))}catch(e){console.warn('smart path save',e)}}
@@ -474,7 +479,7 @@ function workshopHint(t){const el=$('#workshopHint');if(el)el.textContent=String
 function workshopMakePath(id,n){
  if(id===1)return[1,4,7];
  if(id===2)return[0,1,4,7,8];
- const out=[],add=(r,c)=>{const v=r*n+c;if(v>=0&&v<n*n&&out[out.length-1]!==v)out.push(v)};
+ const out=[],add=(r,c)=>{const v=r*n+c;if(r>=0&&c>=0&&r<n&&c<n&&out[out.length-1]!==v)out.push(v)};
  const mode=id%4,wr=1+((id*3)%(n-1)),wc=1+((id*5)%(n-1));
  if(mode===0){for(let c=0;c<n;c++)add(0,c);for(let r=1;r<n;r++)add(r,n-1)}
  else if(mode===1){for(let r=0;r<n;r++)add(r,0);for(let c=1;c<n;c++)add(n-1,c)}
@@ -482,38 +487,62 @@ function workshopMakePath(id,n){
  else{for(let r=0;r<=wr;r++)add(r,0);for(let c=1;c<=wc;c++)add(wr,c);for(let r=wr+1;r<n;r++)add(r,wc);for(let c=wc+1;c<n;c++)add(n-1,c)}
  return out;
 }
+function workshopHasOpen(tile,dir){if(!tile||tile.kind==='block')return false;const rot=((Number(tile.rot)||0)%4+4)%4,base=(dir-rot+4)%4;return Array.isArray(tile.baseDirs)&&tile.baseDirs.includes(base)}
+function hasOpen(tile,dir){return workshopHasOpen(tile,dir)}
+function workshopPorts(tile){let mask=0;for(const d of pathDirs)if(hasOpen(tile,d.index))mask|=d.bit;return mask}
 function workshopMakeLevel(id){
  const n=id<=10?3:id<=20?4:5,route=workshopMakePath(id,n),tiles=Array(n*n).fill(null),routeSet=new Set(route);
- const addEdge=(a,b)=>{const ar=Math.floor(a/n),ac=a%n,br=Math.floor(b/n),bc=b%n;const d=pathDirs.find(x=>ar+x.r===br&&ac+x.c===bc);if(!d)return;if(!tiles[a])tiles[a]={mask:0,rotation:0,kind:'path'};if(!tiles[b])tiles[b]={mask:0,rotation:0,kind:'path'};tiles[a].mask|=d.bit;tiles[b].mask|=d.op};
+ const addEdge=(a,b)=>{const ar=Math.floor(a/n),ac=a%n,br=Math.floor(b/n),bc=b%n,d=pathDirs.find(x=>ar+x.r===br&&ac+x.c===bc);if(!d)return;if(!tiles[a])tiles[a]={kind:'path',baseDirs:[],rot:0};if(!tiles[b])tiles[b]={kind:'path',baseDirs:[],rot:0};if(!tiles[a].baseDirs.includes(d.index))tiles[a].baseDirs.push(d.index);if(!tiles[b].baseDirs.includes(d.op===1?0:d.op===2?3:d.op===4?2:1))tiles[b].baseDirs.push(d.op===1?0:d.op===2?3:d.op===4?2:1)};
  for(let i=1;i<route.length;i++)addEdge(route[i-1],route[i]);
- /* Add a short side spur in selected advanced puzzles to introduce T-junction tiles. */
- if(id>=8&&id%3===2){for(let p=1;p<route.length-1;p++){const cell=route[p],r=Math.floor(cell/n),c=cell%n;const candidate=pathDirs.find(d=>{const rr=r+d.r,cc=c+d.c,v=rr*n+cc;return rr>=0&&cc>=0&&rr<n&&cc<n&&!routeSet.has(v)&&((id+v)%2===0)});if(candidate){const v=(r+candidate.r)*n+c+candidate.c;addEdge(cell,v);break}}}
- const blockCount=id<6?0:id<11?1:id<16?2:id<21?3:id<26?4:5;
- let placed=0;for(let k=0;k<n*n&&placed<blockCount;k++){const v=(id*7+k*11)%(n*n);if(!tiles[v]){tiles[v]={kind:'block',mask:0,rotation:0};placed++}}
- route.forEach((cell,i)=>{tiles[cell].kind=i===0?'start':i===route.length-1?'goal':tiles[cell].kind==='path'?'path':tiles[cell].kind});
- tiles.forEach((t,i)=>{if(t&&t.kind!=='block'){t.rotation=(t.kind==='start'||t.kind==='goal')?0:1+((id*5+i*3+1)%3)}});
+ if(id>=8&&id%3===2){for(let p=1;p<route.length-1;p++){const cell=route[p],r=Math.floor(cell/n),c=cell%n,candidate=pathDirs.find(d=>{const rr=r+d.r,cc=c+d.c,v=rr*n+cc;return rr>=0&&cc>=0&&rr<n&&cc<n&&!routeSet.has(v)&&((id+v)%2===0)});if(candidate){addEdge(cell,(r+candidate.r)*n+c+candidate.c);break}}}
+ const blockCount=id<6?0:id<11?1:id<16?2:id<21?3:id<26?4:5;let placed=0;
+ for(let k=0;k<n*n&&placed<blockCount;k++){const v=(id*7+k*11)%(n*n);if(!tiles[v]){tiles[v]={kind:'block',baseDirs:[],rot:0};placed++}}
+ route.forEach((cell,i)=>{tiles[cell].kind=i===0?'start':i===route.length-1?'goal':'path'});
+ tiles.forEach((t,i)=>{if(t&&t.kind!=='block')t.baseDirs.sort((a,b)=>a-b)});
+ route.forEach((cell,i)=>{const t=tiles[cell];t.rot=(i===0||i===route.length-1)?0:1+((id+i*2)%3)});
  return{id,n,route,tiles,title:workshopTitles[id-1]};
 }
-/* اتجاهات الفتحات: 0 أعلى، 1 يمين، 2 أسفل، 3 يسار */
-function workshopRotateMask(mask,rot){let out=mask&15;for(let i=0;i<((rot%4)+4)%4;i++)out=((out<<1)&15)|(out>>3);return out}
-function workshopPorts(t){return t&&t.kind!=='block'?workshopRotateMask(t.mask||0,t.rotation||0):0}
 function workshopGoalIndex(){return workshopTiles.findIndex(t=>t?.kind==='goal')}
-function workshopConnections(){
- const l=workshopLevel;if(!l)return{seen:new Set(),parent:new Map(),order:[],distance:new Map()};
- const start=workshopTiles.findIndex(t=>t?.kind==='start'),seen=new Set(),parent=new Map(),order=[],distance=new Map(),q=[];
+function workshopConnections(level=workshopLevel,tiles=workshopTiles){
+ const l=level;if(!l)return{seen:new Set(),parent:new Map(),order:[],distance:new Map()};
+ const start=tiles.findIndex(t=>t?.kind==='start'),seen=new Set(),parent=new Map(),order=[],distance=new Map(),q=[];
  if(start<0)return{seen,parent,order,distance};
  seen.add(start);order.push(start);distance.set(start,0);q.push(start);
- while(q.length){
-  const x=q.shift(),r=Math.floor(x/l.n),c=x%l.n,ports=workshopPorts(workshopTiles[x]);
-  for(const d of pathDirs){
-   if(!(ports&d.bit))continue;
-   const nr=r+d.r,nc=c+d.c;if(nr<0||nc<0||nr>=l.n||nc>=l.n)continue;
-   const y=nr*l.n+nc,t=workshopTiles[y];if(!t||t.kind==='block'||seen.has(y))continue;
-   if(!(workshopPorts(t)&d.op))continue;
-   seen.add(y);parent.set(y,x);distance.set(y,distance.get(x)+1);order.push(y);q.push(y);
-  }
+ for(let qi=0;qi<q.length;qi++){const x=q[qi],r=Math.floor(x/l.n),c=x%l.n;
+  for(const d of pathDirs){if(!hasOpen(tiles[x],d.index))continue;const nr=r+d.r,nc=c+d.c;if(nr<0||nc<0||nr>=l.n||nc>=l.n)continue;const y=nr*l.n+nc,t=tiles[y];if(!t||t.kind==='block'||seen.has(y))continue;if(!hasOpen(t,(d.index+2)%4))continue;seen.add(y);parent.set(y,x);distance.set(y,distance.get(x)+1);order.push(y);q.push(y)}
  }
  return{seen,parent,order,distance};
+}
+function workshopBuildPathTo(end,parent,start){if(end<0||end===undefined)return[];const path=[end];let x=end,guard=0;while(x!==start&&guard++<workshopTiles.length){x=parent.get(x);if(x===undefined)return[];path.push(x)}return path.reverse()}
+function workshopFindRoute(){
+ const start=workshopTiles.findIndex(t=>t?.kind==='start'),goal=workshopGoalIndex();if(start<0||goal<0)return null;
+ const data=workshopConnections();if(!data.seen.has(goal))return null;const route=workshopBuildPathTo(goal,data.parent,start);if(route.length<2)return null;
+ const prev=route[route.length-2],a=workshopTiles[prev],z=workshopTiles[goal],r=Math.floor(prev/workshopLevel.n),c=prev%workshopLevel.n,gr=Math.floor(goal/workshopLevel.n),gc=goal%workshopLevel.n,d=pathDirs.find(x=>r+x.r===gr&&c+x.c===gc);
+ return d&&hasOpen(a,d.index)&&hasOpen(z,(d.index+2)%4)?route:null;
+}
+function workshopSolved(){return workshopFindRoute()!==null}
+function workshopValidateAllLevels(){
+ const results=[];
+ for(let id=1;id<=30;id++){
+  const level=workshopMakeLevel(id),tiles=level.tiles.map(t=>t?{...t,baseDirs:[...(t.baseDirs||[])]}:null),start=tiles.findIndex(t=>t?.kind==='start'),goal=tiles.findIndex(t=>t?.kind==='goal');
+  const solve=()=>{const seen=new Set([start]),q=[start];for(let qi=0;qi<q.length;qi++){const x=q[qi],r=Math.floor(x/level.n),c=x%level.n;for(const d of pathDirs){if(!hasOpen(tiles[x],d.index))continue;const nr=r+d.r,nc=c+d.c;if(nr<0||nc<0||nr>=level.n||nc>=level.n)continue;const y=nr*level.n+nc;if(!tiles[y]||tiles[y].kind==='block'||seen.has(y)||!hasOpen(tiles[y],(d.index+2)%4))continue;seen.add(y);q.push(y)}}return seen.has(goal)};
+  const scrambledSolved=solve();tiles.forEach(t=>{if(t&&t.kind!=='block'&&t.kind!=='start'&&t.kind!=='goal')t.rot=0});const solvedAfterReset=solve();
+  results.push({id,valid:start>=0&&goal>=0&&start!==goal&&level.route.length>=2&&solvedAfterReset&&!scrambledSolved});
+ }
+ return results;
+}
+function workshopRenderTileSvg(tile,index){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('class','tile-road-svg');svg.setAttribute('aria-hidden','true');
+ const defs=document.createElementNS(ns,'defs'),grad=document.createElementNS(ns,'linearGradient');grad.id='pathEnergy'+index;grad.setAttribute('x1','0');grad.setAttribute('y1','0');grad.setAttribute('x2','1');grad.setAttribute('y2','0');
+ [['0','#b87926'],['.28','#ffd66b'],['.5','#fff8c8'],['.72','#ffd66b'],['1','#b87926']].forEach(([offset,color])=>{const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);grad.append(stop)});defs.append(grad);svg.append(defs);
+ pathDirs.forEach(d=>{if(!hasOpen(tile,d.index))return;const line=document.createElementNS(ns,'path');line.setAttribute('d',d.index===0?'M50 50 L50 0':d.index===1?'M50 50 L100 50':d.index===2?'M50 50 L50 100':'M50 50 L0 50');line.setAttribute('class','energy-channel');line.setAttribute('stroke','url(#pathEnergy'+index+')');svg.append(line)});
+ const hub=document.createElementNS(ns,'circle');hub.setAttribute('cx','50');hub.setAttribute('cy','50');hub.setAttribute('r','4.5');hub.setAttribute('class','energy-hub');svg.append(hub);return svg;
+}
+function workshopRenderTileMarker(tile){
+ const m=document.createElement('span');m.className='tile-marker';
+ if(tile.kind==='start'){m.classList.add('lumi-robot');m.innerHTML='<svg viewBox="0 0 80 80" role="img" aria-label="لومي"><defs><linearGradient id="lumiShell" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#d7e8ff"/><stop offset="1" stop-color="#7f9bc8"/></linearGradient><linearGradient id="lumiFace" x2="0" y2="1"><stop stop-color="#263e68"/><stop offset="1" stop-color="#101b36"/></linearGradient><radialGradient id="lumiEye"><stop stop-color="#fff"/><stop offset=".45" stop-color="#a7f7ff"/><stop offset="1" stop-color="#37bce9"/></radialGradient></defs><ellipse cx="40" cy="71" rx="23" ry="5" fill="#506b9b" opacity=".25"/><path d="M40 12V6" stroke="#718cb8" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="6" r="5" fill="#ffd56b"/><rect x="12" y="17" width="56" height="46" rx="15" fill="url(#lumiShell)" stroke="#fff" stroke-width="2.5"/><path d="M17 29q2-10 12-10h22q10 0 12 10v17q-2 10-12 10H29Q19 56 17 46Z" fill="url(#lumiFace)"/><circle cx="29" cy="36" r="6" fill="url(#lumiEye)"/><circle cx="51" cy="36" r="6" fill="url(#lumiEye)"/><path d="M31 47q9 6 18 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M9 29v18M71 29v18" stroke="#e36c7e" stroke-width="6" stroke-linecap="round"/><path d="M25 65v6M55 65v6" stroke="#718cb8" stroke-width="5" stroke-linecap="round"/></svg>'}
+ else if(tile.kind==='goal'){m.classList.add('goal-star');m.innerHTML='<svg viewBox="0 0 80 80" role="img" aria-label="النجمة الذهبية"><defs><linearGradient id="goalGold" x2="0" y2="1"><stop stop-color="#fffbd0"/><stop offset=".28" stop-color="#ffe77a"/><stop offset=".62" stop-color="#ffc32f"/><stop offset="1" stop-color="#d98716"/></linearGradient><linearGradient id="goalShade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M40 5 49 28 74 29 55 45 62 70 40 56 18 70 25 45 6 29 31 28Z" fill="#a96b18" opacity=".38" transform="translate(0 4)"/><path d="M40 5 49 28 74 29 55 45 62 70 40 56 18 70 25 45 6 29 31 28Z" fill="url(#goalGold)" stroke="#fff3b1" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 12 47 30 65 31 52 42 56 59 40 49 24 59 28 42 15 31 33 30Z" fill="url(#goalShade)" opacity=".65"/><path d="M40 17 43 29 55 31 46 38 49 50 40 44 31 50 34 38 25 31 37 29Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/></svg>'}
+ return m;
 }
 function workshopReachable(){return workshopConnections().seen}
 function workshopBuildPathTo(end,parent,start){
