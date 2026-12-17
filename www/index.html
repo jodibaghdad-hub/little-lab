@@ -555,7 +555,7 @@ function workshopRender(){
  }catch(e){console.error('smart path render',e);workshopHint('تعذر عرض المرحلة. أعد فتح تبويب ألعابي.')}
 }
 function workshopTurn(i){
- if(workshopBusy)return;const t=workshopTiles[i];if(!t||t.kind==='block')return;t.rotation=(t.rotation+1)%4;
+ if(workshopBusy)return;const t=workshopTiles[i];if(!t||t.kind==='block'||t.kind==='start'||t.kind==='goal')return;t.rotation=(t.rotation+1)%4;
  const b=document.querySelector('[data-tile-index="'+i+'"]');if(b){const ns='http://www.w3.org/2000/svg',ports=workshopPorts(t),svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('class','tile-road-svg');svg.setAttribute('aria-hidden','true');pathDirs.forEach(d=>{if(!(ports&d.bit))return;const line=document.createElementNS(ns,'path');line.setAttribute('d',d.name==='n'?'M50 50 L50 0':d.name==='e'?'M50 50 L100 50':d.name==='s'?'M50 50 L50 100':'M50 50 L0 50');line.setAttribute('class','energy-channel');line.setAttribute('stroke','#7de8ff');svg.append(line)});const hub=document.createElementNS(ns,'circle');hub.setAttribute('cx','50');hub.setAttribute('cy','50');hub.setAttribute('r','5');hub.setAttribute('class','energy-hub');svg.append(hub);b.querySelector('.tile-road-svg')?.replaceWith(svg);}
  try{if(typeof beep==='function')beep(false)}catch(e){}
  const data=workshopSyncConnections();const goal=workshopGoalIndex();workshopHint(goal>=0&&data.seen.has(goal)?'وصل الضوء إلى النجمة! اضغط «انطلق يا لومي!»':'المسار المضيء يوضح الفتحات المتصلة من لومي. تابع تدوير القطع حتى النجمة!');
