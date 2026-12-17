@@ -966,6 +966,63 @@ initSection('زيّ لومي',()=>{lumiDressLoad();const main=document.querySele
 initSection('الرئيسية وعالمي',()=>update());
 initSection('ألعابي - مسار لومي الذكي',()=>{if($('#myGamesScreen'))workshopRender()});
 })();
+
+/* In-app update checker: permanent GitHub Release + user-confirmed Android install */
+(()=> {
+  'use strict';
+  const RELEASE_API='https://api.github.com/repos/jodibaghdad-hub/little-lab/releases/tags/latest';
+  const FALLBACK_APK='https://github.com/jodibaghdad-hub/little-lab/releases/download/latest/app-release.apk';
+  const BUILD_CODE=Number(window.LITTLE_LAB_BUILD_CODE||0);
+  let updateData=null;
+  function showUpdate(release,asset){
+    if(document.getElementById('littleLabUpdateNotice')) return;
+    const overlay=document.createElement('div');
+    overlay.id='littleLabUpdateNotice';
+    overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#17213dcc;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;font-family:system-ui,Tahoma,sans-serif';
+    const card=document.createElement('section');
+    card.style.cssText='width:min(100%,430px);background:linear-gradient(145deg,#fff,#f1f3ff);color:#263252;border-radius:24px;padding:22px;box-shadow:0 24px 70px #101b3d66;text-align:center';
+    const title=document.createElement('h2');title.textContent='🎉 تحديث جديد لمختبر الصغار';title.style.cssText='font-size:21px;margin:0 0 10px';
+    const message=document.createElement('p');message.textContent=(release.body||'أصبح إصدار جديد من مختبر الصغار متاحاً.').slice(0,400);message.style.cssText='font-size:14px;line-height:1.8;color:#64708c;margin:0 0 17px';
+    const primary=document.createElement('button');primary.type='button';primary.textContent='تحميل التحديث الآن';primary.style.cssText='width:100%;padding:13px;border:0;border-radius:15px;background:linear-gradient(135deg,#7897ff,#9278e8);color:white;font-weight:900;font-size:15px';
+    primary.addEventListener('click',()=>{
+      const url=asset?.browser_download_url||FALLBACK_APK;
+      try{
+        if(window.AndroidTTS&&typeof window.AndroidTTS.openUpdate==='function') window.AndroidTTS.openUpdate(url);
+        else window.open(url,'_blank','noopener');
+      }catch(e){window.location.href=url}
+      primary.textContent='تم فتح رابط التحميل';
+    });
+    const later=document.createElement('button');later.type='button';later.textContent='لاحقاً';later.style.cssText='width:100%;padding:11px;margin-top:9px;border:0;border-radius:14px;background:#e9edfb;color:#536184;font-weight:800';
+    later.addEventListener('click',()=>overlay.remove());
+    card.append(title,message,primary,later);overlay.append(card);document.body.append(overlay);
+  }
+  async function check(){
+    if(!window.AndroidTTS) return;
+    try{
+      const response=await fetch(RELEASE_API,{cache:'no-store',headers:{'Accept':'application/vnd.github+json'}});
+      if(!response.ok)return;
+      const release=await response.json();
+      const asset=Array.isArray(release.assets)?release.assets.find(a=>a.name==='app-release.apk'):null;
+      if(!asset)return;
+      const tag=String(release.tag_name||'');
+      const match=tag.match(/(?:v)?(\\d+)/);
+      const remote=Number(release.name?.match(/(\\d+)/)?.[1]||release.body?.match(/versionCode[:= ]+(\\d+)/i)?.[1]||0);
+      const latestCode=Number(release.assets.find(a=>a.name==='update.json')?.size||0);
+      // update.json is downloaded separately to obtain the authoritative build number.
+      const metaAsset=release.assets.find(a=>a.name==='update.json');
+      let meta=null;
+      if(metaAsset?.browser_download_url){
+        const mr=await fetch(metaAsset.browser_download_url,{cache:'no-store'});
+        if(mr.ok)meta=await mr.json();
+      }
+      const code=Number(meta?.versionCode||remote||0);
+      if(code>BUILD_CODE){updateData={release,asset,meta};showUpdate(release,asset)}
+    }catch(e){console.info('[Little Lab updater] check unavailable',e)}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(check,3500),{once:true});
+  else setTimeout(check,3500);
+})();
+
 </script>
 </body>
 </html>
