@@ -287,6 +287,7 @@ jobs:
         with:
           path: android/app/release.jks
           key: little-lab-release-keystore-v1
+          save-always: true
 
       - name: Configure persistent release signing and automatic version code
         env:
@@ -323,13 +324,11 @@ jobs:
           gradle = Path("android/app/build.gradle")
           source = gradle.read_text(encoding="utf-8")
           version_code = int(os.environ["VERSION_CODE"])
-          if not re.search(r"\\bversionCode\\s+\\d+", source):
+          pattern = r"versionCode\\s+\\d+"
+          if not re.search(pattern, source):
               raise SystemExit("Could not find Android versionCode in app/build.gradle")
-          source = re.sub(r"\\bversionCode\\s+\\d+", f"versionCode {version_code}", source, count=1)
-          if re.search(r"\\bversionName\\s+['\\"][^'\\"]+['\\"]", source):
-              source = re.sub(r"\\bversionName\\s+['\\"][^'\\"]+['\\"]",
-                              f'versionName "1.0.{version_code}"', source, count=1)
-          signing_block = '''
+          source = re.sub(pattern, "versionCode " + str(version_code), source, count=1)
+          signing_block = """
           android {
               signingConfigs {
                   release {
@@ -345,11 +344,11 @@ jobs:
                   }
               }
           }
-          '''
+          """
           if "signingConfigs" not in source:
               source += "\\n" + signing_block
           gradle.write_text(source, encoding="utf-8")
-          print(f"Release signing configured; versionCode={version_code}")
+          print("Release signing configured; versionCode=" + str(version_code))
           PY
 
       - name: Build Debug APK
