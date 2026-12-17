@@ -282,14 +282,72 @@ jobs:
           print("Little Lab launcher and adaptive icons generated.")
           PY
 
+      - name: Configure stable release signing and automatic version code
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ] || [ -z "${KEYSTORE_PASSWORD:-}" ] || [ -z "${KEY_ALIAS:-}" ] || [ -z "${KEY_PASSWORD:-}" ]; then
+            echo "::error::Stable signing is not configured. Add KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD as GitHub Actions secrets. Reusing the same keystore is required for in-place app updates."
+            exit 1
+          fi
+          mkdir -p android/app
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/little-lab-release.keystore
+          test -s android/app/little-lab-release.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          p = Path("android/app/build.gradle")
+          s = p.read_text(encoding="utf-8")
+          vc = int(os.environ["VERSION_CODE"])
+          if not re.search(r"versionCode\\s+\\d+", s):
+              raise SystemExit("Could not locate versionCode in android/app/build.gradle")
+          s = re.sub(r"versionCode\\s+\\d+", f"versionCode {vc}", s, count=1)
+          if not re.search(r"versionName\\s+['\"][^'\"]+['\"]", s):
+              raise SystemExit("Could not locate versionName in android/app/build.gradle")
+          s = re.sub(r"versionName\\s+['\"][^'\"]+['\"]", 'versionName "1.0.' + str(vc) + '"', s, count=1)
+          signing = '''
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("little-lab-release.keystore")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          '''
+          if "signingConfigs" not in s:
+              s += "\\n" + signing
+          p.write_text(s, encoding="utf-8")
+          print(f"Release signing configured; versionCode={vc}")
+          PY
+
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug assembleRelease
 
-      - name: Upload APK
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: little-lab-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload signed Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: little-lab-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
