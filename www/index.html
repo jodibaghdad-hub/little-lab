@@ -378,7 +378,7 @@ const workshopLevels=[
 ['عربة لومي','🤖',['🤖','🛞','🔋','🚗']],['مصعد النجوم','⭐',['⭐','🛗','🔗','⚙️']],['روبوت التنظيف','🧹',['🤖','🧹','🔋','✨']],['منطاد الغيوم','🎈',['🎈','🧺','🔥','☁️']],['قطار الأنفاق','🚇',['🚇','🛤️','💡','⚙️','🔋']],['سفينة الإنقاذ','🚤',['🚤','🛟','🌊','🔦','⚙️']],
 ['مرصد الكواكب','🪐',['🔭','🪐','⭐','🌙','⚙️']],['صاروخ لومي','🚀',['🚀','🔥','🛰️','⭐','🔋']],['محطة القمر','🌙',['🌙','🏠','🛰️','☀️','🔋']],['مركبة المريخ','🛸',['🛸','🪐','🛞','🔭','⚡']],['بوابة المجرّة','🌌',['🌌','🌀','⭐','💎','⚙️','🔋']],['مدينة النجوم','🏙️',['🏙️','🌟','🚀','🪐','💡','🤖']]
 ].map((x,i)=>({id:i+1,title:x[0],icon:x[1],parts:x[2],chapter:Math.floor(i/6)}));
-let workshopState=workshopLoad(),workshopSelected=-1,workshopSlots=[],workshopPointer=null,workshopRunning=false;
+let workshopState=workshopLoad(),workshopSelected=-1,workshopSlots=[],workshopPointer=null,workshopRunning=false,workshopSuppressClickUntil=0;
 function workshopLoad(){try{const v=JSON.parse(localStorage.getItem(workshopKey)||'null')||{};return{current:Math.max(1,Math.min(24,Number(v.current)||1)),stars:Array.isArray(v.stars)?[...new Set(v.stars.map(Number).filter(n=>n>=1&&n<=24))]:[]}}catch(e){console.error('workshop load:',e);return{current:1,stars:[]}}}
 function workshopSave(){try{localStorage.setItem(workshopKey,JSON.stringify(workshopState))}catch(e){console.error('workshop save:',e);workshopHint('تعذر حفظ تقدم الورشة على هذا الجهاز.')}}
 function workshopUnlocked(){return Math.min(24,workshopState.stars.length+1)}
@@ -390,7 +390,7 @@ function workshopRender(){try{const level=workshopLevels[workshopState.current-1
  chapters.forEach((c,i)=>c.classList.toggle('active',i===level.chapter));if(fill)fill.style.width=(workshopState.stars.length/24*100)+'%';
  if(build){build.replaceChildren();level.parts.forEach((p,i)=>{const slot=document.createElement('button');slot.className='workshop-slot';slot.dataset.workshopSlot=i;slot.textContent='＋';slot.setAttribute('aria-label','مكان القطعة '+(i+1));build.append(slot)})}
  if(pieces){pieces.replaceChildren();level.parts.forEach((p,i)=>{const b=document.createElement('button');b.className='workshop-piece';b.dataset.workshopPiece=i;b.textContent=p;b.setAttribute('aria-label','قطعة '+(i+1));pieces.append(b)})}
- if(success){success.classList.remove('show');success.textContent=''}if(run)run.disabled=true;
+ if(success){success.classList.remove('show');success.textContent=''}if(run){run.disabled=true;run.textContent='▶ تشغيل الاختراع';delete run.dataset.workshopNext;}
  workshopHint('المس القطعة ثم مكانها، أو اسحبها إلى الفتحة المناسبة.');const scene=$('#workshopScene');if(scene)scene.classList.remove('workshop-running');
  }catch(e){console.error('workshop render:',e);workshopHint('حدث خطأ في عرض المرحلة. أعد فتح الورشة.')}
 }
@@ -412,7 +412,7 @@ document.addEventListener('click',e=>safeRun(()=>{
  const t=e.target,match=s=>t.closest&&t.closest(s);
  let w=match('[data-workshop-side]');if(w){workshopSide(w);return}
  w=match('[data-workshop-piece]');if(w){const n=Number(w.dataset.workshopPiece);if(workshopSelected===n){workshopSelected=-1;w.classList.remove('selected')}else{$('.workshop-piece').forEach(p=>p.classList.remove('selected'));workshopSelected=n;w.classList.add('selected');const slot=workshopSlots.findIndex(x=>x===null);if(slot>=0)workshopHint('اختر مكان القطعة في منصة التركيب.')}return}
- w=match('[data-workshop-slot]');if(w){const slot=Number(w.dataset.workshopSlot);if(workshopSelected>=0)workshopPlace(workshopSelected,slot);else if(workshopSlots[slot]!==null){const piece=workshopSlots[slot],level=workshopLevels[workshopState.current-1];workshopSlots[slot]=null;w.textContent='＋';w.classList.remove('filled');const p=$('[data-workshop-piece="'+piece+'"]');if(p)p.classList.remove('used');const run=$('#workshopRun');if(run){run.disabled=true;run.textContent='▶ تشغيل الاختراع';delete run.dataset.workshopNext}workshopHint('أعد ترتيب القطعة كما تحب.')}return}
+ w=match('[data-workshop-slot]');if(w){if(Date.now()<workshopSuppressClickUntil)return;const slot=Number(w.dataset.workshopSlot);if(workshopSelected>=0)workshopPlace(workshopSelected,slot);else if(workshopSlots[slot]!==null){const piece=workshopSlots[slot],level=workshopLevels[workshopState.current-1];workshopSlots[slot]=null;w.textContent='＋';w.classList.remove('filled');const p=$('[data-workshop-piece="'+piece+'"]');if(p)p.classList.remove('used');const run=$('#workshopRun');if(run){run.disabled=true;run.textContent='▶ تشغيل الاختراع';delete run.dataset.workshopNext}workshopHint('أعد ترتيب القطعة كما تحب.')}return}
  if(match('#workshopAllGames')){workshopOpenAllGames();return}
  if(match('#workshopReset')){workshopReset();return}
  if(match('#workshopRun')){const b=match('#workshopRun');if(b.dataset.workshopNext==='true'){delete b.dataset.workshopNext;b.textContent='▶ تشغيل الاختراع';if(workshopState.current<24){workshopSelectLevel(Math.min(24,workshopUnlocked()))}else{workshopHint('أكملت ورشة الاختراعات كلها! أنت مخترع رائع!')}return}workshopWin();return}
@@ -449,7 +449,7 @@ document.addEventListener('click',e=>safeRun(()=>{
 }));
 
 document.addEventListener('pointerdown',e=>{const p=e.target.closest&&e.target.closest('[data-workshop-piece]');if(p)workshopPointer={piece:Number(p.dataset.workshopPiece),x:e.clientX,y:e.clientY}});
-document.addEventListener('pointerup',e=>{if(!workshopPointer)return;const p=workshopPointer;workshopPointer=null;const slot=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('[data-workshop-slot]');if(slot)workshopPlace(p.piece,Number(slot.dataset.workshopSlot))});
+document.addEventListener('pointerup',e=>{if(!workshopPointer)return;const p=workshopPointer;workshopPointer=null;const slot=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('[data-workshop-slot]');if(slot){workshopSuppressClickUntil=Date.now()+500;workshopPlace(p.piece,Number(slot.dataset.workshopSlot))}});
 
 document.addEventListener('change',e=>safeRun(()=>{if(e.target.id==='narrationToggle'){setNarrationEnabled(e.target.checked,true);return}if(['dailyLimit','soundToggle','motionToggle'].includes(e.target.id))settings()}));
 document.addEventListener('keydown',e=>safeRun(()=>{
