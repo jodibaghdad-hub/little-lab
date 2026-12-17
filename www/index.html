@@ -312,29 +312,61 @@ function say(s){const box=$('#mascotMessage');if(box)box.textContent=s;const m=$
 const AUDIO_FILES={'game_shapes_1_question':'game_shapes_1_question','game_shapes_2_question':'game_shapes_2_question','game_shapes_3_question':'game_shapes_3_question','game_shapes_4_question':'game_shapes_4_question','game_shapes_5_question':'game_shapes_5_question','game_letters_1_question':'game_letters_1_question','game_letters_2_question':'game_letters_2_question','game_letters_3_question':'game_letters_3_question','game_letters_4_question':'game_letters_4_question','game_letters_5_question':'game_letters_5_question','game_math_1_question':'game_math_1_question','game_math_2_question':'game_math_2_question','game_math_3_question':'game_math_3_question','game_math_4_question':'game_math_4_question','game_math_5_question':'game_math_5_question','game_logic_1_question':'game_logic_1_question','game_logic_2_question':'game_logic_2_question','game_logic_3_question':'game_logic_3_question','game_logic_4_question':'game_logic_4_question','game_logic_5_question':'game_logic_5_question','game_coding_1_question':'game_coding_1_question','game_coding_2_question':'game_coding_2_question','game_coding_3_question':'game_coding_3_question','game_coding_4_question':'game_coding_4_question','game_coding_5_question':'game_coding_5_question','game_science_1_question':'game_science_1_question','game_science_2_question':'game_science_2_question','game_science_3_question':'game_science_3_question','game_science_4_question':'game_science_4_question','game_science_5_question':'game_science_5_question','story_garden_1':'story_garden_1','story_garden_2':'story_garden_2','story_garden_3':'story_garden_3','story_rabbit_1':'story_rabbit_1','story_rabbit_2':'story_rabbit_2','story_rabbit_3':'story_rabbit_3','story_star_1':'story_star_1','story_star_2':'story_star_2','story_star_3':'story_star_3','correct':'voice_correct','try_again':'voice_try_again','robot_step':'voice_robot_step','story_complete':'voice_story_complete'};
 let activeAudio=null,audioFallbackToken=0;
 function stopNarration(){try{audioFallbackToken++;if(activeAudio){activeAudio.pause();activeAudio.currentTime=0;activeAudio.onended=null;activeAudio.onerror=null;activeAudio=null}}catch(e){}try{if(window.AndroidTTS&&typeof window.AndroidTTS.stop==='function')window.AndroidTTS.stop()}catch(e){}try{if(window.speechSynthesis&&typeof window.speechSynthesis.cancel==='function')window.speechSynthesis.cancel()}catch(e){}}
+const VOICE_DICTIONARY={
+'أهلاً يا صديقي! اختر صورة لنبدأ الحديث.':'أَهْلًا يا صَدِيقِي! اِخْتَرْ صُورَةً لِنَبْدَأَ الحَدِيثَ.',
+'لا بأس يا بطل!':'لَا بَأْسَ يا بَطَلُ!','أحسنت!':'أَحْسَنْتَ!','أحسنت يا بطل!':'أَحْسَنْتَ يا بَطَلُ!',
+'رائع!':'رَائِعٌ!','حاول مرة أخرى.':'حَاوِلْ مَرَّةً أُخْرَى.','هيا نبدأ!':'هَيَّا نَبْدَأُ!',
+'استمع جيداً ثم اختر الإجابة الصحيحة.':'اِسْتَمِعْ جَيِّدًا، ثُمَّ اِخْتَرِ الإِجَابَةَ الصَّحِيحَةَ.',
+'المس الصورة الصحيحة.':'اِلْمَسِ الصُّورَةَ الصَّحِيحَةَ.','اختر الإجابة الصحيحة.':'اِخْتَرِ الإِجَابَةَ الصَّحِيحَةَ.',
+'انطلق يا لومي!':'اِنْطَلِقْ يا لُومِي!','كل محاولة تعلم جديد. استمر يا بطل!':'كُلُّ مُحَاوَلَةٍ تَعَلُّمٌ جَدِيدٌ. اِسْتَمِرَّ يا بَطَلُ!',
+'وجدتها!':'وَجَدْتُهَا!','أنت تستطيع!':'أَنْتَ تَسْتَطِيعُ!','ابدأ بجمع النجوم لبناء مدينتك!':'اِبْدَأْ بِجَمْعِ النُّجُومِ لِبِنَاءِ مَدِينَتِكَ!'
+};
+function normalizeVoiceKey(v){return String(v||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[\p{Extended_Pictographic}\p{S}]/gu,' ').replace(/[،؛.!؟,:()[\]{}«»"'`]/g,' ').replace(/\s+/g,' ').trim()}
+const VOICE_DICTIONARY_NORMALIZED=Object.keys(VOICE_DICTIONARY).reduce((o,k)=>(o[normalizeVoiceKey(k)]=VOICE_DICTIONARY[k],o),{});
 function formatSpeechForChild(rawText){
  let value=String(rawText==null?'':rawText);
- try{
-  value=value.normalize('NFC');
-  value=value.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,' ');
-  value=value.replace(/[★☆⭐✨➡⬅⬆⬇➜➤→←↑↓✓✔✕✖❤♥♡◆◇■□●○▪▫•]+/gu,' ');
-  value=value.replace(/[<>{}\[\]\\|\x60~^=_#@$%&*]+/g,' ');
-  value=value.replace(/https?:\/\/\S+|www\.\S+/gi,' ');
-  value=value.replace(/[\t\r\n]+/g,' ').replace(/\s+/g,' ').trim();
- }catch(e){value=value.replace(/[^\p{L}\p{M}\p{N}،؛؟.!؟\s-]/gu,' ').replace(/\s+/g,' ').trim()}
+ try{value=value.normalize('NFC').replace(/https?:\/\/\S+|www\.\S+/gi,' ').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,' ').replace(/[★☆⭐✨➡⬅⬆⬇➜➤→←↑↓✓✔✕✖❤♥♡◆◇■□●○▪▫•⚡×]+/gu,' ').replace(/[<>{}\[\]\\|\x60~^=_#@$%&*]+/g,' ').replace(/[()（）［］【】「」『』]+/g,' ').replace(/[\t\r\n]+/g,' ').replace(/\s+/g,' ').trim()}catch(e){value=value.replace(/[^\p{L}\p{M}\p{N}،؛؟.!,: \s-]/gu,' ').replace(/\s+/g,' ').trim()}
  if(!value)return '';
- const letters={'ا':'الألف','أ':'الألف','إ':'الألف','آ':'الألف','ب':'الباء','ت':'التاء','ث':'الثاء','ج':'الجيم','ح':'الحاء','خ':'الخاء','د':'الدال','ذ':'الذال','ر':'الراء','ز':'الزاي','س':'السين','ش':'الشين','ص':'الصاد','ض':'الضاد','ط':'الطاء','ظ':'الظاء','ع':'العين','غ':'الغين','ف':'الفاء','ق':'القاف','ك':'الكاف','ل':'اللام','م':'الميم','ن':'النون','ه':'الهاء','و':'الواو','ي':'الياء','ى':'الألف المقصورة'};
- const digits={'0':'صفر','1':'واحد','2':'اثنان','3':'ثلاثة','4':'أربعة','5':'خمسة','6':'ستة','7':'سبعة','8':'ثمانية','9':'تسعة','10':'عشرة','٠':'صفر','١':'واحد','٢':'اثنان','٣':'ثلاثة','٤':'أربعة','٥':'خمسة','٦':'ستة','٧':'سبعة','٨':'ثمانية','٩':'تسعة'};
- const token=value.replace(/[ًٌٍَُِّْـ]/g,'').trim();
- if(Array.from(token).length===1&&letters[token])return 'حرف '+letters[token]+'.';
- if(digits[token])return 'الرقم '+digits[token]+'.';
- value=value.replace(/\s*([،؛.!؟])\s*/g,'$1 ').replace(/\s+/g,' ').trim();
- const words=value.split(' '),parts=[];
- for(let i=0;i<words.length;i+=9)parts.push(words.slice(i,i+9).join(' '));
- value=parts.join('، ');
- return /[.!؟]$/.test(value)?value:value+'.';
+ const exact=VOICE_DICTIONARY_NORMALIZED[normalizeVoiceKey(value)];if(exact)return exact;
+ return value.replace(/\s*([،؛.!؟,:])\s*/g,'$1 ').replace(/\s+/g,' ').trim();
 }
-function speakText(text,button,audioId){if(state.narrationEnabled===false){stopNarration();return}const message=formatSpeechForChild(text);if(!message)return;audioFallbackToken++;try{if(button){button.classList.remove('speaking');void button.offsetWidth;button.classList.add('speaking');clearTimeout(button._speakFlash);button._speakFlash=setTimeout(()=>button.classList.remove('speaking'),1600)}if(state.sound){try{beep(true)}catch(e){}}if(window.AndroidTTS&&typeof window.AndroidTTS.speak==='function'){try{window.AndroidTTS.speak(message);return}catch(e){console.warn('AndroidTTS bridge error',e);return}}try{const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;if(!synth||!Utterance)return;synth.cancel();const u=new Utterance(message);u.lang='ar';u.rate=.92;u.pitch=1.15;u.volume=1;let voices=[];try{voices=synth.getVoices?synth.getVoices():[]}catch(e){}const arabic=voices.filter(v=>/^ar(-|$)/i.test(v.lang||''));const female=arabic.find(v=>/female|woman|zira|hoda|laila|sara|sahar|salma|mona/i.test((v.name||'')+' '+(v.voiceURI||'')))||arabic[0];if(female)u.voice=female;synth.speak(u)}catch(e){console.warn('No available Arabic browser speech engine',e)}}catch(e){console.error('speakText:',e)}}
+function splitSpeechSentences(value){return String(value||'').split(/(?<=[.!؟؛،,:])\s+/u).map(x=>x.trim()).filter(Boolean)}
+let preferredArabicVoice=null,voiceLoadPromise=null;
+function chooseArabicVoice(voices){
+ const ar=(Array.isArray(voices)?voices:[]).filter(v=>/^ar(?:-|$)/i.test(String(v.lang||'')));if(!ar.length)return null;
+ const quality=/natural|neural|enhanced|google|premium|online/i;
+ const q=ar.find(v=>/^ar-/i.test(v.lang||'')&&quality.test((v.name||'')+' '+(v.voiceURI||'')));if(q)return q;
+ const female=/female|woman|zira|hoda|laila|layla|sara|sarah|sahar|salma|mona|noura|noora|reem|amala|arabic.*f|\bf\b/i;
+ return ar.find(v=>female.test((v.name||'')+' '+(v.voiceURI||'')))||ar[0];
+}
+function getArabicVoice(synth){
+ try{const found=chooseArabicVoice(synth.getVoices?synth.getVoices():[]);if(found){preferredArabicVoice=found;return Promise.resolve(found)}}catch(e){}
+ if(voiceLoadPromise)return voiceLoadPromise;
+ voiceLoadPromise=new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;try{preferredArabicVoice=chooseArabicVoice(synth.getVoices?synth.getVoices():[])||null;resolve(preferredArabicVoice)}catch(e){resolve(null)}};try{synth.addEventListener&&synth.addEventListener('voiceschanged',finish,{once:true});synth.onvoiceschanged=finish}catch(e){}setTimeout(finish,1400)});
+ return voiceLoadPromise;
+}
+function speakBrowserChunks(synth,Utterance,chunks,token,index=0){
+ if(token!==audioFallbackToken||index>=chunks.length)return;
+ const part=chunks[index],u=new Utterance(part);u.lang=preferredArabicVoice&&preferredArabicVoice.lang?preferredArabicVoice.lang:'ar-SA';u.rate=.9;u.pitch=1.08;u.volume=1;if(preferredArabicVoice)u.voice=preferredArabicVoice;
+ let advanced=false;const next=()=>{if(advanced)return;advanced=true;if(token===audioFallbackToken&&index+1<chunks.length)setTimeout(()=>speakBrowserChunks(synth,Utterance,chunks,token,index+1),280)};
+ u.onend=next;u.onerror=next;try{synth.speak(u);setTimeout(next,Math.max(1800,part.length*115))}catch(e){next()}
+}
+function speakText(text,button,audioId){
+ if(state.narrationEnabled===false){stopNarration();return}
+ const message=formatSpeechForChild(text);if(!message)return;
+ audioFallbackToken++;const token=audioFallbackToken;
+ try{
+  if(button){button.classList.remove('speaking');void button.offsetWidth;button.classList.add('speaking');clearTimeout(button._speakFlash);button._speakFlash=setTimeout(()=>button.classList.remove('speaking'),Math.max(1800,message.length*90))}
+  if(state.sound){try{beep(true)}catch(e){}}
+  const chunks=splitSpeechSentences(message);if(!chunks.length)return;
+  if(window.AndroidTTS&&typeof window.AndroidTTS.speak==='function'){
+   try{let i=0;const playNext=()=>{if(token!==audioFallbackToken||i>=chunks.length)return;try{window.AndroidTTS.speak(chunks[i++])}catch(e){console.warn('AndroidTTS bridge error',e);return}if(i<chunks.length)setTimeout(playNext,Math.max(320,chunks[i-1].length*95))};setTimeout(playNext,60);return}catch(e){console.warn('AndroidTTS bridge error',e)}
+  }
+  const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;if(!synth||!Utterance)return;
+  try{synth.cancel()}catch(e){}
+  setTimeout(async()=>{if(token!==audioFallbackToken||state.narrationEnabled===false)return;await getArabicVoice(synth);if(token!==audioFallbackToken||state.narrationEnabled===false)return;speakBrowserChunks(synth,Utterance,chunks,token,0)},60);
+ }catch(e){console.error('speakText:',e)}
+}
 function speak(text){speakText(text)}
 function beep(ok){if(!state.sound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audio=audio||new C();if(audio.state==='suspended')audio.resume();const notes=ok?[523.25,659.25,783.99,1046.5]:[392,329.63];notes.forEach((hz,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.095;o.type=i%2?'triangle':'sine';o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.19);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 function pushView(view){try{history.pushState({littleLab:true,view},'')}catch(e){}}
