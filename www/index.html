@@ -532,6 +532,7 @@ function workshopValidateAllLevels(){
  }
  return results;
 }
+const workshopStageAudit=workshopValidateAllLevels();if(workshopStageAudit.length!==30||workshopStageAudit.some(x=>!x.valid))console.error('Smart Path stage audit failed',workshopStageAudit);
 function workshopRenderTileSvg(tile,index){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('class','tile-road-svg');svg.setAttribute('aria-hidden','true');
  const defs=document.createElementNS(ns,'defs'),grad=document.createElementNS(ns,'linearGradient');grad.id='pathEnergy'+index;grad.setAttribute('x1','0');grad.setAttribute('y1','0');grad.setAttribute('x2','1');grad.setAttribute('y2','0');
@@ -576,7 +577,7 @@ function workshopRender(){
  }catch(e){console.error('smart path render',e);workshopHint('تعذر عرض المرحلة. أعد فتح تبويب ألعابي.')}
 }
 function workshopTurn(i){
- if(workshopBusy)return;const t=workshopTiles[i];if(!t||t.kind==='block'||t.kind==='start'||t.kind==='goal')return;t.rotation=(t.rotation+1)%4;
+ if(workshopBusy)return;const t=workshopTiles[i];if(!t||t.kind==='block'||t.kind==='start'||t.kind==='goal')return;t.rot=((Number(t.rot)||0)+1)%4;
  const b=document.querySelector('[data-tile-index="'+i+'"]');if(b)b.querySelector('.tile-road-svg')?.replaceWith(workshopRenderTileSvg(t,i));
  try{if(typeof beep==='function')beep(false)}catch(e){}
  const data=workshopSyncConnections();const goal=workshopGoalIndex();workshopHint(goal>=0&&data.seen.has(goal)?'وصل الضوء إلى النجمة! اضغط «انطلق يا لومي!»':'المسار المضيء يوضح الفتحات المتصلة من لومي. تابع تدوير القطع حتى النجمة!');
