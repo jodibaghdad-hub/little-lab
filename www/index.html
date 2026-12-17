@@ -121,6 +121,24 @@ svg:not(.island-3d),svg:not(.island-3d) *, .game-card::before,.game-card::after,
 .workshop-all-list button{padding:12px;border-radius:15px;background:linear-gradient(145deg,#fff,#edf1ff);color:#354263;text-align:right;font-weight:800;box-shadow:0 4px 0 #d7def0}
 @media(max-width:390px){.workshop-scene{min-height:270px}.workshop-bench{margin-top:70px;padding:10px}.workshop-slot{width:51px;height:51px}.workshop-piece{width:56px;height:56px}}
 
+
+/* Workshop artwork and control repair — isolated selectors only */
+.workshop-chapter{border:0;cursor:pointer;font:inherit}.workshop-chapter.active{background:linear-gradient(145deg,#8d9eff,#7664df);color:#fff}
+.workshop-scene button{border:0;background:transparent;padding:0;display:grid;place-items:center}
+.workshop-cloud{width:48px;height:42px}.workshop-cloud svg,.workshop-lamp svg,.workshop-gears svg,.workshop-lumi svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 4px #455b8a44)}
+.workshop-lamp{width:48px;height:52px}.workshop-gears{width:45px;height:45px}.workshop-gears svg{animation:gearSpin 8s linear infinite}
+.workshop-switch{display:grid;place-items:center}.power-glyph{width:19px;height:19px;border:3px solid #6375b7;border-top-color:transparent;border-radius:50%;position:relative}.power-glyph:before{content:"";position:absolute;width:3px;height:12px;background:#6375b7;left:5px;top:-5px;border-radius:3px}
+.workshop-lumi{width:86px;height:100px}.workshop-lumi svg{animation:robotFloat 2.7s ease-in-out infinite}
+.workshop-output{width:66px;height:66px;top:-59px;font-size:0}.workshop-output svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 5px #455b8a55)}
+.workshop-piece,.workshop-slot{display:grid;place-items:center;padding:7px;background:linear-gradient(145deg,#fafdff,#dce7ff);border:1px solid #fff}
+.workshop-piece svg,.workshop-slot svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 3px #52648c38);pointer-events:none}
+.workshop-piece{touch-action:none;user-select:none;-webkit-user-select:none}.workshop-piece.used{opacity:.25}
+.workshop-slot.filled{background:linear-gradient(145deg,#f4ffff,#bcd8f5)}.workshop-slot-plus{font-size:25px;color:#91a1c7}
+.workshop-powered .workshop-bench{filter:brightness(1.12) saturate(1.1)}
+.workshop-running .workshop-gears svg{animation:gearSpin .45s linear infinite}.workshop-running .workshop-lumi svg{animation:workshopCelebrate .55s ease-in-out infinite alternate}.workshop-running .workshop-output svg{animation:workSpin .7s linear infinite}
+.workshop-side-tap{animation:workTap .42s ease}.workshop-success{line-height:1.8}
+@keyframes workshopCelebrate{to{transform:translateY(-10px) rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.workshop-gears svg,.workshop-lumi svg{animation:none!important}}
 </style>
 </head>
 <body>
@@ -150,22 +168,25 @@ svg:not(.island-3d),svg:not(.island-3d) *, .game-card::before,.game-card::after,
 </section>
 
 <section class="screen" id="myGamesScreen">
- <div class="section-head"><div><h2>🛠️ ورشة اختراعات لومي</h2><small>ركّب القطع وشغّل اختراعاتك!</small></div><button class="secondary" id="workshopAllGames" type="button">كل الألعاب</button></div>
+ <div class="section-head"><div><h2>ورشة اختراعات لومي</h2><small>ركّب القطع وشغّل اختراعاتك!</small></div><button class="secondary" id="workshopAllGames" type="button">كل الألعاب</button></div>
  <div class="workshop-shell">
-  <div class="workshop-top"><div><div class="workshop-title" id="workshopStageTitle">المروحة الشمسية</div><div class="workshop-sub" id="workshopStageMeta">الفصل الأول · المرحلة 1 من 24</div></div><div class="pill" id="workshopStars">⭐ 0 / 24</div></div>
-  <div class="workshop-chapters" id="workshopChapters"><div class="workshop-chapter active">☀️ البدايات</div><div class="workshop-chapter">🌿 الحديقة</div><div class="workshop-chapter">🚀 الحركة</div><div class="workshop-chapter">🌌 الفضاء</div></div>
+  <div class="workshop-top"><div><div class="workshop-title" id="workshopStageTitle">المروحة الشمسية</div><div class="workshop-sub" id="workshopStageMeta">الفصل الأول · المرحلة 1 من 24</div></div><div class="pill" id="workshopStars">0 / 24 نجمة</div></div>
+  <div class="workshop-chapters" id="workshopChapters"><button class="workshop-chapter active" type="button" data-workshop-chapter="0">البدايات</button><button class="workshop-chapter" type="button" data-workshop-chapter="1">الحديقة</button><button class="workshop-chapter" type="button" data-workshop-chapter="2">الحركة</button><button class="workshop-chapter" type="button" data-workshop-chapter="3">الفضاء</button></div>
   <div class="workshop-stagebar" id="workshopStageBar" aria-label="مراحل الورشة"></div>
   <div class="workshop-progress"><i id="workshopProgressFill" style="width:0%"></i></div>
   <div class="workshop-scene" id="workshopScene">
-   <button class="workshop-cloud c1" data-workshop-side="cloud" aria-label="المس الغيمة">☁️</button><button class="workshop-cloud c2" data-workshop-side="star" aria-label="المس النجمة">✨</button>
-   <button class="workshop-lamp" data-workshop-side="lamp" aria-label="مصباح الورشة">💡</button><button class="workshop-gears" data-workshop-side="gear" aria-label="التروس">⚙️</button><button class="workshop-switch" data-workshop-side="switch" aria-label="مفتاح الطاقة">⏻</button>
-   <div class="workshop-bench"><div class="workshop-build" id="workshopBuild" aria-label="مكان تركيب الاختراع"></div><div class="workshop-output" id="workshopOutput" aria-label="مخرج الاختراع">✨</div></div>
-   <button class="workshop-lumi" data-workshop-side="lumi" aria-label="لومي">🤖</button>
+   <button class="workshop-cloud c1" data-workshop-side="cloud" aria-label="المس الغيمة"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="wcloud" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#8db7ed"/></linearGradient></defs><path d="M12 44a11 11 0 0 1 2-22 19 19 0 0 1 36 4 10 10 0 0 1 0 20z" fill="url(#wcloud)"/></svg></button>
+   <button class="workshop-cloud c2" data-workshop-side="star" aria-label="المس النجمة"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="wstar" x2="1" y2="1"><stop stop-color="#fff6b8"/><stop offset="1" stop-color="#f4a64e"/></linearGradient></defs><path d="m32 4 8 18 20 2-15 13 4 20-17-11-17 11 4-20L4 24l20-2z" fill="url(#wstar)"/></svg></button>
+   <button class="workshop-lamp" data-workshop-side="lamp" aria-label="مصباح الورشة"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="wlamp" x2="1" y2="1"><stop stop-color="#fff7b7"/><stop offset="1" stop-color="#ffad56"/></linearGradient></defs><path d="M17 27a15 15 0 1 1 30 0c0 7-6 10-8 16H25c-2-6-8-9-8-16z" fill="url(#wlamp)" stroke="#c48d4c" stroke-width="2"/><path d="M26 46h12m-10 5h8" stroke="#6375a8" stroke-width="4" stroke-linecap="round"/></svg></button>
+   <button class="workshop-gears" data-workshop-side="gear" aria-label="التروس"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="wgear" x2="1" y2="1"><stop stop-color="#dff7ff"/><stop offset="1" stop-color="#6c80ca"/></linearGradient></defs><path d="M27 4h10l2 8 6 3 7-3 5 9-5 6v9l5 6-5 9-7-3-6 3-2 8H27l-2-8-6-3-7 3-5-9 5-6v-9l-5-6 5-9 7 3 6-3z" fill="url(#wgear)"/><circle cx="32" cy="32" r="10" fill="#f5f8ff"/></svg></button>
+   <button class="workshop-switch" data-workshop-side="switch" aria-label="مفتاح الطاقة"><span class="power-glyph" aria-hidden="true"></span></button>
+   <div class="workshop-bench"><div class="workshop-build" id="workshopBuild" aria-label="مكان تركيب الاختراع"></div><div class="workshop-output" id="workshopOutput" aria-hidden="true"></div></div>
+   <button class="workshop-lumi" data-workshop-side="lumi" aria-label="لومي"><svg viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="lumiBody" x2="1" y2="1"><stop stop-color="#d7fbff"/><stop offset=".55" stop-color="#81a6ed"/><stop offset="1" stop-color="#625fc2"/></linearGradient><linearGradient id="lumiHead" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8d8ff"/></linearGradient></defs><ellipse cx="50" cy="105" rx="29" ry="5" fill="#435889" opacity=".25"/><rect x="23" y="38" width="54" height="54" rx="17" fill="url(#lumiBody)" stroke="#6274b4" stroke-width="3"/><rect x="28" y="9" width="44" height="39" rx="14" fill="url(#lumiHead)" stroke="#6274b4" stroke-width="3"/><circle cx="41" cy="27" r="5" fill="#fff" stroke="#6680c8" stroke-width="2"/><circle cx="59" cy="27" r="5" fill="#fff" stroke="#6680c8" stroke-width="2"/><path d="M42 37q8 7 16 0M50 9V3" fill="none" stroke="#5c70ad" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="3" r="5" fill="#ffc76a"/><path d="M33 92v9m34-9v9M23 55h-8m62 0h8" stroke="#6375b7" stroke-width="5" stroke-linecap="round"/></svg></button>
   </div>
-  <div class="workshop-hint" id="workshopHint">المس القطعة ثم المس مكانها، أو اسحبها إلى الفتحة المناسبة.</div>
+  <div class="workshop-hint" id="workshopHint">المس أي قطعة لإضافتها تلقائياً إلى أول خانة فارغة.</div>
   <div class="workshop-pieces" id="workshopPieces"></div>
   <div class="workshop-success" id="workshopSuccess" role="status"></div>
-  <div class="workshop-controls"><button class="secondary" id="workshopReset">إعادة التركيب ↻</button><button class="primary workshop-run" id="workshopRun" disabled>▶ تشغيل الاختراع</button></div>
+  <div class="workshop-controls"><button class="secondary" id="workshopReset" type="button">إعادة التركيب</button><button class="primary workshop-run" id="workshopRun" type="button" disabled>تشغيل الاختراع</button></div>
  </div>
 </section>
 <section class="screen" id="worldScreen">
