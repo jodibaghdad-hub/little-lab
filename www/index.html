@@ -723,7 +723,52 @@ const list=[
 ];return list[n%list.length]
 }
 function start(type){try{if(!canPlay()||!titles[type])return;stopNarration();activeGame=type;round=0;score=0;robotRound=null;specialState=null;startedAt=Date.now();$('#gameTitle').textContent=titles[type];open('gameModal');render()}catch(e){console.error('start:',e);toast('تعذر بدء اللعبة، حاول مرة أخرى.')}}
-function render(){try{if(!Array.isArray(scenes)||scenes.length===0){const fb=$('legoFeedback');if(fb)fb.textContent='مشاهد ليغو لومي غير متاحة حالياً.';return}if(!Number.isInteger(stage)||stage<0||stage>=scenes.length)stage=0;const scene=scenes[stage],dims=counts(),cols=dims[0],rows=dims[1],total=cols*rows,board=$('legoBoard'),tray=$('legoTray'),title=$('legoPuzzleTitle'),subtitle=$('legoPuzzleSubtitle'),stageLabel=$('legoStageLabel'),nextBtn=$('legoNextBtn'),feedback=$('legoFeedback'),card=$('legoPuzzleModal')?.querySelector('.lego-modal');if(!board||!tray)return;if(card)card.classList.remove('lego-victory');board.classList.remove('lego-celebrate','lego-live-scene');placed=new Set();pieces=[];selected=null;board.replaceChildren();tray.replaceChildren();board.style.gridTemplateColumns='repeat('+cols+',1fr)';board.style.gridTemplateRows='repeat('+rows+',1fr)';board.dataset.cols=cols;board.dataset.rows=rows;if(title)title.textContent='🧩 ليغو لومي';if(subtitle)subtitle.textContent=scene.name+' · أكمل الصورة';if(stageLabel)stageLabel.textContent='المرحلة '+(stage+1)+' من 10';if(nextBtn){nextBtn.disabled=true;nextBtn.textContent=stage===9?'احتفال لومي 🎉':'المرحلة التالية ←'}if(feedback)feedback.textContent='جارٍ تحميل الصورة الكرتونية…';progress();resolveSceneImage(stage,(url)=>{try{if(!board.isConnected||!tray.isConnected||!$('legoPuzzleModal')?.classList.contains('lego-open'))return;board.replaceChildren();tray.replaceChildren();if(!url){const note=document.createElement('div');note.className='lego-image-missing';note.setAttribute('role','status');note.textContent='الصورة الكرتونية لهذه المرحلة غير موجودة. أضف ملف stage-'+(stage+1)+'.jpg أو stage-'+(stage+1)+'.png داخل assets/lego/ ثم أعد فتح اللعبة.';board.style.display='flex';board.style.alignItems='center';board.style.justifyContent='center';board.append(note);if(feedback)feedback.textContent='بانتظار إضافة صورة المرحلة داخل assets/lego/.';progress();return}board.style.display='grid';for(let i=0;i<total;i++){const slot=document.createElement('div');slot.className='lego-slot';slot.dataset.slot=i;slot.style.backgroundImage='url("'+url+'")';slot.style.backgroundSize=(cols*100)+'% '+(rows*100)+'%';slot.style.backgroundPosition=(cols===1?0:(i%cols)/(cols-1)*100)+'% '+(rows===1?0:Math.floor(i/cols)/(rows-1)*100)+'%';slot.style.backgroundRepeat='no-repeat';slot.style.opacity='.48';board.append(slot)}const order=Array.from({length:total},(_,i)=>i).sort(()=>Math.random()-.5);order.forEach((target,index)=>{const p=document.createElement('button');p.type='button';p.className='lego-piece';p.dataset.target=target;p.setAttribute('aria-label','قطعة '+(index+1));p.style.backgroundImage='url("'+url+'")';p.style.backgroundSize=(cols*100)+'% '+(rows*100)+'%';p.style.backgroundPosition=(cols===1?0:(target%cols)/(cols-1)*100)+'% '+(rows===1?0:Math.floor(target/cols)/(rows-1)*100)+'%';p.style.backgroundRepeat='no-repeat';tray.append(p);pieces.push(p)});if(feedback)feedback.textContent='اسحب القطع أو اختر قطعة ثم اختر مكانها!';progress()}catch(e){if(feedback)feedback.textContent='تعذّر تجهيز الصورة. أعد فتح اللعبة.'}})}catch(e){try{const fb=$('legoFeedback');if(fb)fb.textContent='تعذّر تشغيل لوحة ليغو لومي.'}catch(_){}}}
+function render(){
+ try {
+  if(!Array.isArray(scenes)||scenes.length===0){const fb=$('legoFeedback');if(fb)fb.textContent='مشاهد ليغو لومي غير متاحة حالياً.';return}
+  if(!Number.isInteger(stage)||stage<0||stage>=scenes.length)stage=0;
+  const scene=scenes[stage],dims=counts(),cols=dims[0],rows=dims[1],total=cols*rows;
+  const board=$('legoBoard'),tray=$('legoTray'),title=$('legoPuzzleTitle'),subtitle=$('legoPuzzleSubtitle'),stageLabel=$('legoStageLabel'),nextBtn=$('legoNextBtn'),feedback=$('legoFeedback'),modal=$('legoPuzzleModal');
+  if(!board||!tray)return;
+  const card=modal?modal.querySelector('.lego-modal'):null;if(card)card.classList.remove('lego-victory');
+  board.classList.remove('lego-celebrate','lego-live-scene');placed=new Set();pieces=[];selected=null;
+  board.replaceChildren();tray.replaceChildren();board.style.display='grid';
+  board.style.gridTemplateColumns='repeat('+cols+',1fr)';board.style.gridTemplateRows='repeat('+rows+',1fr)';
+  board.dataset.cols=cols;board.dataset.rows=rows;
+  if(title)title.textContent='🧩 ليغو لومي';if(subtitle)subtitle.textContent=scene.name+' · أكمل الصورة';
+  if(stageLabel)stageLabel.textContent='المرحلة '+(stage+1)+' من 10';
+  if(nextBtn){nextBtn.disabled=true;nextBtn.textContent=stage===9?'احتفال لومي 🎉':'المرحلة التالية ←'}
+  if(feedback)feedback.textContent='جارٍ تحميل الصورة الكرتونية…';progress();
+  resolveSceneImage(stage,function(url){
+   try {
+    if(!board.isConnected||!tray.isConnected)return;
+    board.replaceChildren();tray.replaceChildren();
+    if(!url){
+     const note=document.createElement('div');note.className='lego-image-missing';note.setAttribute('role','status');
+     note.textContent='الصورة الكرتونية لهذه المرحلة غير موجودة. أضف ملف stage-'+(stage+1)+'.jpg أو stage-'+(stage+1)+'.png داخل assets/lego/ ثم أعد فتح اللعبة.';
+     board.style.display='flex';board.style.alignItems='center';board.style.justifyContent='center';board.append(note);
+     if(feedback)feedback.textContent='بانتظار إضافة صورة المرحلة داخل assets/lego/.';progress();return;
+    }
+    board.style.display='grid';
+    for(let i=0;i<total;i++){
+     const slot=document.createElement('div');slot.className='lego-slot';slot.dataset.slot=i;
+     slot.style.backgroundImage='url("'+url+'")';slot.style.backgroundSize=(cols*100)+'% '+(rows*100)+'%';
+     slot.style.backgroundPosition=(cols===1?0:(i%cols)/(cols-1)*100)+'% '+(rows===1?0:Math.floor(i/cols)/(rows-1)*100)+'%';
+     slot.style.backgroundRepeat='no-repeat';slot.style.opacity='.48';board.append(slot);
+    }
+    const order=Array.from({length:total},function(_,i){return i}).sort(function(){return Math.random()-.5});
+    order.forEach(function(target,index){
+     const piece=document.createElement('button');piece.type='button';piece.className='lego-piece';piece.dataset.target=target;
+     piece.setAttribute('aria-label','قطعة '+(index+1));piece.style.backgroundImage='url("'+url+'")';
+     piece.style.backgroundSize=(cols*100)+'% '+(rows*100)+'%';
+     piece.style.backgroundPosition=(cols===1?0:(target%cols)/(cols-1)*100)+'% '+(rows===1?0:Math.floor(target/cols)/(rows-1)*100)+'%';
+     piece.style.backgroundRepeat='no-repeat';tray.append(piece);pieces.push(piece);
+    });
+    if(feedback)feedback.textContent='اسحب القطع أو اختر قطعة ثم اختر مكانها!';progress();
+   } catch(err) {if(feedback)feedback.textContent='تعذّر تجهيز الصورة. أعد فتح اللعبة.'}
+  });
+ } catch(err) {try{const fb=$('legoFeedback');if(fb)fb.textContent='تعذّر تشغيل لوحة ليغو لومي.'}catch(ignore){}}
+}
 function progress(){const dims=counts(),total=(Array.isArray(dims)&&dims.length>=2?Number(dims[0])*Number(dims[1]):0),n=placed instanceof Set?placed.size:0,label=$('legoProgressLabel'),bar=$('legoProgressBar');if(label)label.textContent=n+' / '+total+' قطع';if(bar)bar.style.width=(total?n/total*100:0)+'%'}
 function clearSelection(){pieces.forEach(p=>p.classList.remove('lego-selected'));selected=null}
 function place(piece,slot){if(!piece||!slot||!piece.classList||piece.classList.contains('lego-placed'))return;const target=Number(piece.dataset.target),dest=Number(slot.dataset.slot);if(target!==dest){$('legoFeedback').textContent='قريب! جرّب خانة ثانية 💡';sound(330);return}if(placed.has(target))return;placed.add(target);slot.classList.add('lego-filled');slot.style.opacity='1';piece.classList.remove('lego-selected','lego-dragging');piece.classList.add('lego-placed','lego-flash');piece.disabled=true;slot.append(piece);if(selected===piece)selected=null;sound(900);$('legoFeedback').textContent='أحسنت! قطعة صحيحة 🌟';progress();if(placed.size===counts()[0]*counts()[1])win()}
